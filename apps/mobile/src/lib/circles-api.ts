@@ -221,6 +221,8 @@ export async function createInvitation(
   token: string;
   expiresAt: string;
   deepLink: string;
+  emailSent: boolean;
+  invitedEmail: string | null;
 }> {
   const body = createInvitationRequestSchema.parse(input);
   return unwrapFunctionResult(
@@ -229,6 +231,8 @@ export async function createInvitation(
       token: string;
       expiresAt: string;
       deepLink: string;
+      emailSent: boolean;
+      invitedEmail: string | null;
     }>(client, 'create-invitation', body),
   );
 }

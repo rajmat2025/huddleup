@@ -50,7 +50,11 @@ export default function IndexGate() {
               </Text>
             ))}
             <Text style={sharedStyles.hint}>
-              Copy .env.example to .env.local and fill in the values, then restart the bundler.
+              From the repository root, with Docker running:{'\n'}
+              {'\n'}pnpm db:start{'\n'}pnpm env:local{'\n'}pnpm mobile -- --clear{'\n'}
+              {'\n'}
+              Expo reads apps/mobile/.env.local (not the root .env.local). After env:local, restart
+              Metro so the publishable key is picked up.
             </Text>
           </View>
         </View>
@@ -87,9 +91,7 @@ export default function IndexGate() {
     );
   }
 
-  if (circlesQuery.data.length === 0) {
-    return <Redirect href="/(app)/create-circle" />;
-  }
-
+  // Always land on Home when signed in. Home lists existing Circles, or offers create / accept
+  // / sign-out — never trap the user on the create screen after they already have a Circle.
   return <Redirect href="/(app)/home" />;
 }

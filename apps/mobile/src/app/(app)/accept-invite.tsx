@@ -7,7 +7,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { Text } from 'react-native';
 import type { z } from 'zod';
 
-import { AppButton, Field, Screen } from '@/components/ui';
+import { AppButton, Field, Screen, StepList } from '@/components/ui';
 import { useAuth } from '@/lib/auth-context';
 import { acceptInvitation, CirclesApiError } from '@/lib/circles-api';
 import { getSupabaseClient } from '@/lib/supabase';
@@ -53,9 +53,22 @@ export default function AcceptInviteScreen() {
         Accept an invitation
       </Text>
       <Text style={sharedStyles.subtitle}>
-        Paste the invitation code a family admin shared with you. Codes are shown only once when
-        created.
+        Paste the invitation code a family member shared with you. They should have sent it by text
+        or another message — HuddleUp does not email invitation codes yet.
       </Text>
+
+      <StepList
+        steps={[
+          {
+            title: 'Sign in first',
+            body: 'Use the same email your family expects, especially if they locked the invite to one address.',
+          },
+          {
+            title: 'Paste the code below',
+            body: 'Codes are one-time use and expire after a few days.',
+          },
+        ]}
+      />
 
       <Controller
         control={control}

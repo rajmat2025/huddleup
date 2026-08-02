@@ -1,10 +1,17 @@
-import { canManageMembers, INVITABLE_ROLES, roleLabel, type InvitableRole } from '@huddleup/domain';
+import { canManageMembers, roleLabel, type InvitableRole } from '@huddleup/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, ScrollView, Text, View } from 'react-native';
 
-import { AppButton, EmptyState, ErrorState, LoadingState, Screen } from '@/components/ui';
+import {
+  AppButton,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  RolePicker,
+  Screen,
+} from '@/components/ui';
 import { useActiveCircleStore } from '@/lib/active-circle-store';
 import { useAuth } from '@/lib/auth-context';
 import {
@@ -174,12 +181,14 @@ export default function CircleDetailScreen() {
           <View style={{ gap: spacing.sm }}>
             <AppButton
               label="Invite someone"
+              icon="person-add-outline"
               onPress={() => {
                 router.push(`/(app)/circle/${circleId}/invite`);
               }}
             />
             <AppButton
               label="Add a managed child"
+              icon="happy-outline"
               onPress={() => {
                 router.push(`/(app)/circle/${circleId}/managed-child`);
               }}
@@ -218,33 +227,17 @@ export default function CircleDetailScreen() {
 
                 {canEdit ? (
                   <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
-                    <Text style={sharedStyles.label}>Change role</Text>
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-                      {INVITABLE_ROLES.map((role) => (
-                        <Pressable
-                          key={role}
-                          accessibilityRole="button"
-                          accessibilityLabel={`Set role to ${roleLabel(role)}`}
-                          onPress={() => {
-                            roleMutation.mutate({ memberId: member.id, role });
-                          }}
-                          style={{
-                            backgroundColor:
-                              member.role === role ? colors.activeBadge : colors.surfaceMuted,
-                            borderRadius: 8,
-                            paddingHorizontal: 10,
-                            paddingVertical: 6,
-                          }}
-                        >
-                          <Text style={{ color: colors.text, fontSize: 13 }}>
-                            {roleLabel(role)}
-                          </Text>
-                        </Pressable>
-                      ))}
-                    </View>
+                    <RolePicker
+                      label="Change role"
+                      value={member.role as InvitableRole}
+                      onChange={(role) => {
+                        roleMutation.mutate({ memberId: member.id, role });
+                      }}
+                    />
                     <AppButton
                       label="Remove from Circle"
                       variant="danger"
+                      icon="person-remove-outline"
                       onPress={() => {
                         Alert.alert(
                           'Remove from Circle?',

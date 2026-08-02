@@ -22,9 +22,10 @@ export default function AppLayout() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: colors.background },
-        headerTintColor: colors.text,
+        headerStyle: { backgroundColor: colors.header },
+        headerTintColor: colors.accent,
         headerTitleStyle: { color: colors.text, fontWeight: '600' },
+        headerShadowVisible: true,
         contentStyle: { backgroundColor: colors.background },
       }}
     >

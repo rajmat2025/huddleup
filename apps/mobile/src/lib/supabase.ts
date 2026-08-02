@@ -28,9 +28,27 @@ export const sessionStorage =
   Platform.OS === 'web'
     ? webStorage
     : {
-        getItem: (key: string) => SecureStore.getItemAsync(key),
-        setItem: (key: string, value: string) => SecureStore.setItemAsync(key, value),
-        removeItem: (key: string) => SecureStore.deleteItemAsync(key),
+        getItem: async (key: string): Promise<string | null> => {
+          try {
+            return await SecureStore.getItemAsync(key);
+          } catch {
+            return null;
+          }
+        },
+        setItem: async (key: string, value: string): Promise<void> => {
+          try {
+            await SecureStore.setItemAsync(key, value);
+          } catch {
+            // Ignore persistence failures; the session still works until the app closes.
+          }
+        },
+        removeItem: async (key: string): Promise<void> => {
+          try {
+            await SecureStore.deleteItemAsync(key);
+          } catch {
+            // Ignore delete failures during sign-out cleanup.
+          }
+        },
       };
 
 let client: HuddleUpSupabaseClient | null = null;

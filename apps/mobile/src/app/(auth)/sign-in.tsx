@@ -6,7 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { KeyboardAvoidingView, Platform, Text } from 'react-native';
 import type { z } from 'zod';
 
-import { AppButton, Field, Screen } from '@/components/ui';
+import { AppButton, BrandMark, Field, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth-context';
 import { sharedStyles } from '@/lib/theme';
 
@@ -44,9 +44,8 @@ export default function SignInScreen() {
         style={sharedStyles.centered}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <Text accessibilityRole="header" style={sharedStyles.title}>
-          HuddleUp
-        </Text>
+        <BrandMark subtitle="Private family operating system" />
+
         <Text style={sharedStyles.subtitle}>
           Sign in with your email. We will send a six-digit code — no passwords, no magic links.
         </Text>
@@ -72,7 +71,12 @@ export default function SignInScreen() {
 
         {formError ? <Text style={sharedStyles.errorText}>{formError}</Text> : null}
 
-        <AppButton label="Send code" onPress={() => void onSubmit()} loading={isSubmitting} />
+        <AppButton
+          label="Send code"
+          icon="mail-outline"
+          onPress={() => void onSubmit()}
+          loading={isSubmitting}
+        />
 
         <Text style={sharedStyles.hint}>
           After you sign in you can create a Circle or accept an invitation with a code from a

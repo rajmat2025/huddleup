@@ -6,6 +6,7 @@ export {
   isAdminRole,
   isAdultRole,
   isNonGuestRole,
+  roleChipLabel,
   roleLabel,
   type CircleRole,
   type ContentVisibility,

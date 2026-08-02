@@ -3,9 +3,8 @@ import { render } from '@testing-library/react-native';
 import { createElement, type ReactNode } from 'react';
 import { Text } from 'react-native';
 
+import IndexGate from '@/app/index';
 import { AuthProvider } from '@/lib/auth-context';
-
-import IndexGate from './index';
 
 const mockRedirect = ({ href }: { href: string }) => createElement(Text, null, `redirect:${href}`);
 

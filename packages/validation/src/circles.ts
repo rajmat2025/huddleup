@@ -2,6 +2,11 @@ import { z } from 'zod';
 
 import { emailSchema, uuidSchema } from './primitives';
 
+/** Reject common domain typos such as `.comr` or `.comm`. */
+export const signInEmailSchema = emailSchema.refine((email) => {
+  return !/\.(com|net|org)[a-z]{1,3}$/i.test(email) || /\.(com|net|org)$/i.test(email);
+}, 'Check your email — did you mean .com, .net, or .org?');
+
 export const circleNameSchema = z.string().trim().min(1).max(80);
 
 export const invitableRoleSchema = z.enum(['admin', 'adult', 'teen', 'guest']);
@@ -36,11 +41,11 @@ export const createManagedChildRequestSchema = z.object({
 });
 
 export const emailOtpSchema = z.object({
-  email: emailSchema,
+  email: signInEmailSchema,
 });
 
 export const verifyOtpSchema = z.object({
-  email: emailSchema,
+  email: signInEmailSchema,
   token: z.string().regex(/^\d{6}$/, 'Enter the six-digit code from your email.'),
 });
 

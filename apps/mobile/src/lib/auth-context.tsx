@@ -100,6 +100,8 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
             setProfile(next);
           }
         }
+      } catch (error) {
+        console.error('Auth startup failed:', error);
       } finally {
         if (lifecycle.isActive()) {
           setReady(true);

@@ -45,3 +45,21 @@ export function roleLabel(role: CircleRole): string {
       return 'Guest';
   }
 }
+
+/** Short labels for compact role pickers so text is never clipped on small screens. */
+export function roleChipLabel(role: CircleRole): string {
+  switch (role) {
+    case 'owner':
+      return 'Owner';
+    case 'admin':
+      return 'Admin';
+    case 'adult':
+      return 'Adult';
+    case 'teen':
+      return 'Teen';
+    case 'child':
+      return 'Child';
+    case 'guest':
+      return 'Guest';
+  }
+}
