@@ -1,19 +1,22 @@
 import { visibilityLabel } from '@huddleup/domain';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { DateTimeField } from '@/components/datetime-field';
+import { MemberMultiPicker } from '@/components/member-multi-picker';
 import {
   AppButton,
   ErrorState,
   Field,
   HelpText,
+  LoadingState,
   Screen,
   ScreenScroll,
   SectionCard,
 } from '@/components/ui';
+import { listCircleMembers } from '@/lib/circles-api';
 import { createTask, TasksApiError } from '@/lib/tasks-api';
 import { getSupabaseClient } from '@/lib/supabase';
 import { sharedStyles, spacing } from '@/lib/theme';
@@ -34,7 +37,24 @@ export default function CreateTaskScreen() {
   });
   const [priority, setPriority] = useState<'low' | 'normal' | 'high'>('normal');
   const [visibility, setVisibility] = useState<'circle' | 'adults' | 'creator_only'>('circle');
+  const [assigneeMemberIds, setAssigneeMemberIds] = useState<string[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const membersQuery = useQuery({
+    queryKey: ['circle-members', circleId],
+    enabled: Boolean(circleId),
+    queryFn: () => listCircleMembers(getSupabaseClient(), circleId),
+  });
+
+  const assigneeOptions = useMemo(
+    () =>
+      (membersQuery.data ?? []).map(({ member, displayName }) => ({
+        memberId: member.id,
+        label: displayName,
+        hint: member.managed_display_name ? 'Managed profile' : null,
+      })),
+    [membersQuery.data],
+  );
 
   const createMutation = useMutation({
     mutationFn: async () =>
@@ -45,6 +65,7 @@ export default function CreateTaskScreen() {
         visibility,
         ...(description.trim().length > 0 ? { description: description.trim() } : {}),
         ...(hasDueDate ? { dueAt: dueAt.toISOString() } : {}),
+        ...(assigneeMemberIds.length > 0 ? { assigneeMemberIds } : {}),
       }),
     onSuccess: async (taskId) => {
       setErrorMessage(null);
@@ -65,6 +86,14 @@ export default function CreateTaskScreen() {
     return (
       <Screen>
         <ErrorState message="That Circle link is not valid." />
+      </Screen>
+    );
+  }
+
+  if (membersQuery.isPending) {
+    return (
+      <Screen>
+        <LoadingState label="Loading members…" />
       </Screen>
     );
   }
@@ -112,6 +141,17 @@ export default function CreateTaskScreen() {
               />
             ))}
           </View>
+        </SectionCard>
+
+        <SectionCard title="Assign to">
+          <MemberMultiPicker
+            options={assigneeOptions}
+            selectedMemberIds={assigneeMemberIds}
+            onChange={setAssigneeMemberIds}
+          />
+          <HelpText>
+            Optional. Pick one or more Circle members responsible for this task or chore.
+          </HelpText>
         </SectionCard>
 
         <SectionCard title="Who can see this">

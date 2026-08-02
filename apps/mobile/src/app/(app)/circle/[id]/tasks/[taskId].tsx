@@ -14,6 +14,7 @@ import {
   SectionCard,
 } from '@/components/ui';
 import { friendlyQueryMessage } from '@/lib/errors';
+import { listCircleMembers } from '@/lib/circles-api';
 import {
   countPendingMutations,
   enqueueOfflineMutation,
@@ -47,6 +48,12 @@ export default function TaskDetailScreen() {
     queryKey: ['task', taskId],
     enabled: Boolean(taskId),
     queryFn: () => getTaskWithDetails(getSupabaseClient(), taskId),
+  });
+
+  const membersQuery = useQuery({
+    queryKey: ['circle-members', circleId],
+    enabled: Boolean(circleId),
+    queryFn: () => listCircleMembers(getSupabaseClient(), circleId),
   });
 
   const completeMutation = useMutation({
@@ -141,8 +148,11 @@ export default function TaskDetailScreen() {
     );
   }
 
-  const { task, activity } = details;
+  const { task, activity, assignees } = details;
   const canComplete = isTaskOpen(task.status);
+  const assigneeNames = assignees
+    .map((row) => membersQuery.data?.find(({ member }) => member.id === row.member_id)?.displayName)
+    .filter((name): name is string => typeof name === 'string' && name.length > 0);
 
   return (
     <Screen>
@@ -157,6 +167,9 @@ export default function TaskDetailScreen() {
           <Text style={sharedStyles.hint}>
             {formatDueDate(task.due_at, timezone)} · {taskPriorityLabel(task.priority)}
           </Text>
+          {assigneeNames.length > 0 ? (
+            <Text style={sharedStyles.hint}>Assigned to {assigneeNames.join(', ')}</Text>
+          ) : null}
         </View>
 
         {pendingSync > 0 ? (

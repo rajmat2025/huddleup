@@ -22,6 +22,8 @@ Features:
 - attachments,
 - completion history.
 
+Assignees are chosen at create time from active Circle members (including managed children). Visibility controls who can see the task; assignees control who is responsible.
+
 A chore is a task with recurrence and optional rotation.
 
 ## List engine
