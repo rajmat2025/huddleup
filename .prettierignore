@@ -4,6 +4,7 @@ build
 out
 .next
 .expo
+.expo-export-test
 .turbo
 coverage
 pnpm-lock.yaml

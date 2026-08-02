@@ -24,7 +24,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     package: APP_IDENTIFIER,
     adaptiveIcon: {
-      backgroundColor: '#E6F4FE',
+      backgroundColor: '#CCFBF1',
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -38,10 +38,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     'expo-router',
     'expo-secure-store',
+    '@react-native-community/datetimepicker',
     [
       'expo-splash-screen',
       {
-        backgroundColor: '#208AEF',
+        backgroundColor: '#14B8A6',
         image: './assets/images/splash-icon.png',
         imageWidth: 76,
       },
