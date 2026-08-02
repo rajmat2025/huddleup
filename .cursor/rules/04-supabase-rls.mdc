@@ -1,0 +1,20 @@
+---
+description: PostgreSQL migrations, Supabase RLS, storage, and realtime rules
+globs:
+  - "supabase/**"
+  - "**/*.sql"
+alwaysApply: false
+---
+
+# Supabase and PostgreSQL
+
+- All schema changes use timestamped migrations.
+- Never edit an applied migration.
+- Enable RLS on every exposed table.
+- Every Circle-owned table has `circle_id uuid not null`.
+- Add positive and negative RLS tests for each access path.
+- Use foreign keys, constraints, and indexes deliberately.
+- Do not trust client-provided role, owner, creator, or Circle IDs.
+- Private media uses private buckets and short-lived signed URLs.
+- Realtime family channels must be private and authorization-aware.
+- Security-definer functions require fixed `search_path`, narrow grants, and escalation tests.

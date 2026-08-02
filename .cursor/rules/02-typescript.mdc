@@ -1,0 +1,18 @@
+---
+description: TypeScript, validation, and error-handling requirements
+globs:
+  - "**/*.ts"
+  - "**/*.tsx"
+alwaysApply: false
+---
+
+# TypeScript
+
+- Use strict mode.
+- Validate untrusted input with Zod.
+- Avoid `any`.
+- Model expected domain states with discriminated unions.
+- Do not expose raw provider/database errors to users.
+- Do not swallow errors.
+- Use UTC persistence and ISO 8601 API boundaries.
+- Treat AI output, deep links, push payloads, and uploaded metadata as untrusted.

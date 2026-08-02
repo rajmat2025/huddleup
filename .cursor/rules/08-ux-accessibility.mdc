@@ -1,0 +1,27 @@
+---
+description: Product UX and accessibility
+globs:
+  - "apps/mobile/**/*.tsx"
+  - "apps/admin/**/*.tsx"
+alwaysApply: false
+---
+
+# UX
+
+Primary mobile tabs:
+
+- Today
+- Calendar
+- Lists
+- Memories
+- Ask HuddleUp
+
+Rules:
+
+- Use one global quick-add action.
+- Display the active Family Circle persistently.
+- Show visibility/audience before publishing sensitive data.
+- Provide accessible labels, scalable text, clear focus order, and adequate touch targets.
+- Avoid infinite engagement feeds.
+- AI answers display sources and uncertainty.
+- Use plain family-oriented language.

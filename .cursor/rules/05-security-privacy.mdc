@@ -1,0 +1,16 @@
+---
+description: Security and privacy requirements
+alwaysApply: true
+---
+
+# Security and privacy
+
+- Apply least privilege.
+- Verify active Circle membership, role, and item visibility.
+- Removed members lose access immediately.
+- Do not log raw family content, auth tokens, signed URLs, or LLM context.
+- Validate upload type, size, extension, quota, and ownership.
+- Rate-limit invitations, AI calls, upload authorization, and notification fan-out.
+- Use idempotency for invitation acceptance, jobs, deletion, and billing webhooks.
+- Support data export, Circle deletion, and account deletion.
+- Do not claim blanket E2EE for cloud-AI-readable content.

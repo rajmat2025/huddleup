@@ -1,0 +1,23 @@
+---
+description: Ask HuddleUp retrieval and LLM safety
+globs:
+  - "supabase/functions/ask-huddleup/**"
+  - "supabase/functions/index-knowledge/**"
+  - "packages/ai-contracts/**"
+  - "**/*embedding*.ts"
+alwaysApply: false
+---
+
+# Ask HuddleUp
+
+- AI calls run server-side.
+- Use a provider abstraction.
+- Authorize first, retrieve second, generate last.
+- Filter inaccessible records before reranking or LLM context construction.
+- Use hybrid keyword and vector retrieval.
+- Return source type, ID, title, and deep link with factual answers.
+- State insufficient or conflicting evidence.
+- Validate model output with Zod/JSON Schema.
+- AI-created records remain drafts until confirmed.
+- Track safe usage/cost metadata without raw private content.
+- Design for embedding versioning and reindexing.

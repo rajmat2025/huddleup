@@ -1,0 +1,35 @@
+---
+description: HuddleUp product context and scope
+alwaysApply: true
+---
+
+# Product context
+
+HuddleUp is a private family and extended-family operating system.
+
+Core modules:
+
+- Family Circles
+- Today dashboard
+- calendar and appointments
+- tasks and recurring chores
+- shopping and shared lists
+- Family Board and polls
+- private photos and memories
+- notifications and digests
+- Knowledge Cards
+- Ask HuddleUp
+
+Non-goals:
+
+- public social network
+- neighborhood marketplace
+- full direct messaging
+- video calling
+- continuous location tracking
+- payments or stored balances
+- password management
+- full medical-record storage
+- proprietary hardware
+
+Every Circle-owned record must have `circle_id`.

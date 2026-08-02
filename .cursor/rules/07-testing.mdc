@@ -1,0 +1,27 @@
+---
+description: Testing and forbidden-path coverage
+globs:
+  - "**/*.test.ts"
+  - "**/*.test.tsx"
+  - "**/*.spec.ts"
+  - "**/*.spec.tsx"
+  - "supabase/tests/**"
+  - "e2e/**"
+alwaysApply: false
+---
+
+# Testing priorities
+
+1. Cross-Circle denial.
+2. Removed-member denial.
+3. Role and visibility restrictions.
+4. Private storage authorization.
+5. AI retrieval boundaries.
+6. Invitation replay and expiration.
+7. Timezone and recurrence.
+8. Notification idempotency.
+9. Offline queue authorization recheck.
+
+Every protected feature needs authorized and unauthorized read/mutation tests.
+Do not mock authorization away in integration tests.
+Do not skip failing security tests.

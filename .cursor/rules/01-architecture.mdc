@@ -1,0 +1,32 @@
+---
+description: Architecture boundaries and module structure
+alwaysApply: true
+---
+
+# Architecture
+
+Use a TypeScript modular monolith with logical modules:
+
+- identity
+- circles
+- calendar
+- appointments
+- tasks
+- lists
+- family-board
+- media
+- memories
+- notifications
+- knowledge
+- ai
+- billing
+- audit
+
+Rules:
+
+- Keep domain logic outside screens and React components.
+- Share contracts through packages, not cross-module internal imports.
+- Prefer complete vertical slices over broad scaffolding.
+- Use Edge Functions for privileged or multi-step workflows.
+- Use direct Supabase CRUD only when RLS fully enforces access.
+- Do not introduce microservices, GraphQL, event buses, or custom AWS infrastructure.

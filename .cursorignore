@@ -1,0 +1,12 @@
+node_modules
+.expo
+.next
+dist
+coverage
+*.log
+.env
+.env.*
+!.env.example
+supabase/.temp
+supabase/.branches
+e2e/artifacts

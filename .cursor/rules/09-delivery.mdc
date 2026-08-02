@@ -1,0 +1,14 @@
+---
+description: Source control, dependencies, migrations, and delivery
+alwaysApply: true
+---
+
+# Delivery
+
+- Keep commits and pull requests scoped.
+- Do not mix schema redesign with unrelated UI refactoring.
+- Add dependencies only with a documented need.
+- Do not commit secrets, signing keys, or production data.
+- Every schema change documents authorization impact.
+- Every phase runs the commands required by its prompt.
+- Update architecture and product documents when behavior changes.

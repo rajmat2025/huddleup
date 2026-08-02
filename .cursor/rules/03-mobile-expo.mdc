@@ -1,0 +1,19 @@
+---
+description: Expo React Native application rules
+globs:
+  - "apps/mobile/**"
+alwaysApply: false
+---
+
+# Mobile
+
+- Expo Router for navigation.
+- TanStack Query for server state.
+- Zustand only for transient UI state.
+- React Hook Form + Zod for forms.
+- Expo SecureStore for sensitive local values.
+- Expo SQLite only as cache/offline queue, never source of truth.
+- Show loading, empty, retry, offline, pending-sync, and permission-denied states.
+- Keep the active Family Circle visible.
+- Never treat hidden controls as authorization.
+- Never expose service-role or LLM keys.
