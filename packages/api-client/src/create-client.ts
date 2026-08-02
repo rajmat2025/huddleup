@@ -1,3 +1,4 @@
+import type { Database } from '@huddleup/types';
 import { createClient } from '@supabase/supabase-js';
 
 /**
@@ -33,7 +34,7 @@ export function createSupabaseClient(options: SupabaseClientOptions) {
     );
   }
 
-  return createClient(options.url, options.publishableKey, {
+  return createClient<Database>(options.url, options.publishableKey, {
     auth: {
       ...(options.storage ? { storage: options.storage } : {}),
       autoRefreshToken: true,

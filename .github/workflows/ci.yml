@@ -44,6 +44,41 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
+  database:
+    name: Migrations and authorization tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Start the local Supabase stack
+        run: pnpm exec supabase start
+
+      - name: Rebuild from zero
+        # Proves every migration applies to an empty database in order, which a
+        # running stack with incrementally applied migrations does not prove.
+        run: pnpm exec supabase db reset
+
+      - name: Authorization tests
+        run: pnpm exec supabase test db
+
+      - name: Fail if the generated types are stale
+        run: |
+          pnpm db:types
+          if ! git diff --exit-code packages/types/src/database.generated.ts; then
+            echo "::error::database.generated.ts is out of date. Run pnpm db:types and commit the result."
+            exit 1
+          fi
+
   secret-scan:
     name: Verify no privileged key reaches the client bundle
     runs-on: ubuntu-latest

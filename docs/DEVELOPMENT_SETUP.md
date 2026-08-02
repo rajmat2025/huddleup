@@ -14,9 +14,14 @@
 
 ```bash
 pnpm install
-cp .env.example .env.local   # then fill in the values
+pnpm db:start                # starts the local Supabase stack in Docker
+pnpm env:local               # writes .env.local from the running stack
 pnpm check                   # format, lint, types, unit tests
 ```
+
+`pnpm env:local` reads the local stack's fixed demo credentials and writes
+`.env.local` for you. It refuses to overwrite an existing file unless you pass
+`--force`. If you would rather do it by hand, copy `.env.example` instead.
 
 Until `.env.local` exists, the mobile boot screen deliberately reports
 "Configuration incomplete" and names the missing variables rather than crashing.

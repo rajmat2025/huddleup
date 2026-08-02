@@ -1,0 +1,82 @@
+-- Test fixtures, included with \ir from each test file.
+--
+-- The extension is deliberately not `.sql`: pg_prove globs the tests directory
+-- recursively, and a `.sql` file with no plan is reported as a failing test.
+--
+-- Everything here is created inside the test transaction and rolled back with
+-- it, so no test scaffolding ever reaches a real database.
+
+-- Creates an auth user, which fires the provisioning trigger and so also creates
+-- the matching profile. The email is derived from the generated id to guarantee
+-- uniqueness against seed data and against other fixtures in the same test.
+create or replace function tests_create_user(
+  p_display_name text default null
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid := gen_random_uuid();
+  v_email text := 'fixture-' || replace(v_id::text, '-', '') || '@example.test';
+begin
+  insert into auth.users (
+    id,
+    instance_id,
+    aud,
+    role,
+    email,
+    encrypted_password,
+    email_confirmed_at,
+    raw_app_meta_data,
+    raw_user_meta_data,
+    created_at,
+    updated_at
+  )
+  values (
+    v_id,
+    '00000000-0000-0000-0000-000000000000',
+    'authenticated',
+    'authenticated',
+    v_email,
+    '',
+    now(),
+    '{"provider":"email","providers":["email"]}'::jsonb,
+    case
+      when p_display_name is null then '{}'::jsonb
+      else jsonb_build_object('display_name', p_display_name)
+    end,
+    now(),
+    now()
+  );
+
+  return v_id;
+end;
+$$;
+
+-- Impersonates a signed-in user for the remainder of the transaction, matching
+-- what PostgREST does: switch to the `authenticated` role and publish the JWT
+-- claims that auth.uid() reads.
+create or replace function tests_authenticate_as(p_user_id uuid)
+returns void
+language plpgsql
+as $$
+begin
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', p_user_id::text, 'role', 'authenticated')::text,
+    true
+  );
+  perform set_config('role', 'authenticated', true);
+end;
+$$;
+
+-- Returns to the owning role so a test can set up more fixtures.
+create or replace function tests_deauthenticate()
+returns void
+language plpgsql
+as $$
+begin
+  perform set_config('role', 'postgres', true);
+  perform set_config('request.jwt.claims', '', true);
+end;
+$$;

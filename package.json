@@ -23,6 +23,7 @@
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "db:types": "supabase gen types typescript --local --schema public > packages/types/src/database.generated.ts",
+    "env:local": "node scripts/write-local-env.mjs",
     "mobile": "pnpm --filter @huddleup/mobile start",
     "admin": "pnpm --filter @huddleup/admin dev"
   },
@@ -32,6 +33,7 @@
     "eslint": "^9.39.0",
     "eslint-config-prettier": "^10.1.8",
     "prettier": "^3.9.6",
+    "supabase": "^2.111.0",
     "turbo": "^2.10.8",
     "typescript": "6.0.3",
     "typescript-eslint": "^8.65.0"
