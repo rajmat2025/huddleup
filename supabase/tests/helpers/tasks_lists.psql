@@ -1,0 +1,73 @@
+-- Task and list fixtures for pgTAP tests.
+
+create or replace function tests_create_task(
+  p_circle_id uuid,
+  p_creator_user_id uuid,
+  p_title text default 'Test task',
+  p_visibility public.content_visibility default 'circle',
+  p_due_at timestamptz default null
+)
+returns uuid
+language plpgsql
+as $$
+begin
+  return internal.create_task(
+    p_circle_id,
+    p_creator_user_id,
+    p_title,
+    null,
+    p_due_at,
+    'normal',
+    p_visibility,
+    '{}',
+    '{}',
+    null,
+    '{}'
+  );
+end;
+$$;
+
+create or replace function tests_create_list(
+  p_circle_id uuid,
+  p_creator_user_id uuid,
+  p_name text default 'Test list',
+  p_visibility public.content_visibility default 'circle'
+)
+returns uuid
+language plpgsql
+as $$
+begin
+  return internal.create_list(
+    p_circle_id,
+    p_creator_user_id,
+    p_name,
+    'shopping',
+    p_visibility,
+    '{}',
+    false
+  );
+end;
+$$;
+
+create or replace function tests_create_list_item(
+  p_list_id uuid,
+  p_actor_user_id uuid,
+  p_title text default 'Test item'
+)
+returns uuid
+language plpgsql
+as $$
+begin
+  return internal.create_list_item(
+    p_list_id,
+    p_actor_user_id,
+    p_title,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  );
+end;
+$$;

@@ -15,10 +15,18 @@ export type {
   EventStatus,
   EventType,
   InvitationStatus,
+  ListItemRow,
+  ListRow,
+  ListType,
   ProfileRow,
   ProfileUpdate,
   ResourceAccessRow,
   RsvpStatus,
+  TaskActivityRow,
+  TaskAssigneeRow,
+  TaskPriority,
+  TaskRow,
+  TaskStatus,
 } from './database';
 export type { HuddleUpEnv } from './environment';
 export { HUDDLEUP_ENVIRONMENTS } from './environment';

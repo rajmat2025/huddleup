@@ -14,6 +14,12 @@ privileged or multi-step workflows.
 - `update-event`
 - `cancel-event`
 - `respond-to-event`
+- `create-task`
+- `complete-task`
+- `create-list`
+- `create-list-item`
+- `toggle-list-item`
+- `set-shopping-now`
 - `prepare-media-upload`
 - `finalize-media-upload`
 - `send-notification`

@@ -16,6 +16,12 @@ export type ErrorCode =
   | 'invalid_event_time'
   | 'not_event_participant'
   | 'invalid_visibility_grant'
+  | 'task_not_found'
+  | 'list_not_found'
+  | 'list_item_not_found'
+  | 'version_conflict'
+  | 'task_terminal'
+  | 'invalid_assignee'
   | 'rate_limited'
   | 'internal_error';
 
@@ -74,6 +80,26 @@ export function mapDatabaseError(error: { code?: string; message?: string }): Ap
       return new AppError(
         'invalid_visibility_grant',
         'A selected member is not part of this Circle.',
+        400,
+      );
+    case 'HU016':
+      return new AppError('task_not_found', 'Task not found.', 404);
+    case 'HU017':
+      return new AppError('list_not_found', 'List not found.', 404);
+    case 'HU018':
+      return new AppError('list_item_not_found', 'List item not found.', 404);
+    case 'HU019':
+      return new AppError(
+        'version_conflict',
+        'This item changed on the server. Refresh and try again.',
+        409,
+      );
+    case 'HU020':
+      return new AppError('task_terminal', 'This task is already finished.', 410);
+    case 'HU022':
+      return new AppError(
+        'invalid_assignee',
+        'An assignee is not an active member of this Circle.',
         400,
       );
     default:

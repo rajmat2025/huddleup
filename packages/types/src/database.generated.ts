@@ -437,6 +437,141 @@ export type Database = {
           },
         ]
       }
+      list_items: {
+        Row: {
+          assignee_member_id: string | null
+          category: string | null
+          circle_id: string
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          due_at: string | null
+          id: string
+          list_id: string
+          note: string | null
+          priority: Database["public"]["Enums"]["task_priority"] | null
+          quantity: number | null
+          sort_order: number
+          title: string
+          unit: string | null
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          assignee_member_id?: string | null
+          category?: string | null
+          circle_id: string
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          due_at?: string | null
+          id?: string
+          list_id: string
+          note?: string | null
+          priority?: Database["public"]["Enums"]["task_priority"] | null
+          quantity?: number | null
+          sort_order?: number
+          title: string
+          unit?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          assignee_member_id?: string | null
+          category?: string | null
+          circle_id?: string
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          due_at?: string | null
+          id?: string
+          list_id?: string
+          note?: string | null
+          priority?: Database["public"]["Enums"]["task_priority"] | null
+          quantity?: number | null
+          sort_order?: number
+          title?: string
+          unit?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "list_items_assignee_in_circle"
+            columns: ["assignee_member_id", "circle_id"]
+            isOneToOne: false
+            referencedRelation: "circle_members"
+            referencedColumns: ["id", "circle_id"]
+          },
+          {
+            foreignKeyName: "list_items_circle_id_fkey"
+            columns: ["circle_id"]
+            isOneToOne: false
+            referencedRelation: "circles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "list_items_list_id_fkey"
+            columns: ["list_id"]
+            isOneToOne: false
+            referencedRelation: "lists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lists: {
+        Row: {
+          circle_id: string
+          created_at: string
+          created_by: string
+          id: string
+          list_type: Database["public"]["Enums"]["list_type"]
+          name: string
+          pinned: boolean
+          shopping_now_active: boolean
+          shopping_now_started_at: string | null
+          shopping_now_started_by: string | null
+          updated_at: string
+          visibility: Database["public"]["Enums"]["content_visibility"]
+        }
+        Insert: {
+          circle_id: string
+          created_at?: string
+          created_by: string
+          id?: string
+          list_type?: Database["public"]["Enums"]["list_type"]
+          name: string
+          pinned?: boolean
+          shopping_now_active?: boolean
+          shopping_now_started_at?: string | null
+          shopping_now_started_by?: string | null
+          updated_at?: string
+          visibility?: Database["public"]["Enums"]["content_visibility"]
+        }
+        Update: {
+          circle_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          list_type?: Database["public"]["Enums"]["list_type"]
+          name?: string
+          pinned?: boolean
+          shopping_now_active?: boolean
+          shopping_now_started_at?: string | null
+          shopping_now_started_by?: string | null
+          updated_at?: string
+          visibility?: Database["public"]["Enums"]["content_visibility"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lists_circle_id_fkey"
+            columns: ["circle_id"]
+            isOneToOne: false
+            referencedRelation: "circles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_path: string | null
@@ -512,6 +647,180 @@ export type Database = {
           },
         ]
       }
+      task_activity: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          circle_id: string
+          created_at: string
+          id: string
+          metadata: Json
+          task_id: string
+        }
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          circle_id: string
+          created_at?: string
+          id?: string
+          metadata?: Json
+          task_id: string
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          circle_id?: string
+          created_at?: string
+          id?: string
+          metadata?: Json
+          task_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_activity_circle_id_fkey"
+            columns: ["circle_id"]
+            isOneToOne: false
+            referencedRelation: "circles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_activity_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_assignees: {
+        Row: {
+          assigned_at: string
+          assigned_by: string | null
+          circle_id: string
+          id: string
+          member_id: string
+          task_id: string
+        }
+        Insert: {
+          assigned_at?: string
+          assigned_by?: string | null
+          circle_id: string
+          id?: string
+          member_id: string
+          task_id: string
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string | null
+          circle_id?: string
+          id?: string
+          member_id?: string
+          task_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_assignees_circle_id_fkey"
+            columns: ["circle_id"]
+            isOneToOne: false
+            referencedRelation: "circles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_assignees_member_in_circle"
+            columns: ["member_id", "circle_id"]
+            isOneToOne: false
+            referencedRelation: "circle_members"
+            referencedColumns: ["id", "circle_id"]
+          },
+          {
+            foreignKeyName: "task_assignees_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tasks: {
+        Row: {
+          cancelled_at: string | null
+          cancelled_by: string | null
+          circle_id: string
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          due_at: string | null
+          id: string
+          priority: Database["public"]["Enums"]["task_priority"]
+          recurrence_rule: string | null
+          rotation_index: number
+          rotation_member_ids: string[]
+          skipped_at: string | null
+          skipped_by: string | null
+          status: Database["public"]["Enums"]["task_status"]
+          title: string
+          updated_at: string
+          version: number
+          visibility: Database["public"]["Enums"]["content_visibility"]
+        }
+        Insert: {
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          circle_id: string
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          created_by: string
+          description?: string | null
+          due_at?: string | null
+          id?: string
+          priority?: Database["public"]["Enums"]["task_priority"]
+          recurrence_rule?: string | null
+          rotation_index?: number
+          rotation_member_ids?: string[]
+          skipped_at?: string | null
+          skipped_by?: string | null
+          status?: Database["public"]["Enums"]["task_status"]
+          title: string
+          updated_at?: string
+          version?: number
+          visibility?: Database["public"]["Enums"]["content_visibility"]
+        }
+        Update: {
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          circle_id?: string
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          due_at?: string | null
+          id?: string
+          priority?: Database["public"]["Enums"]["task_priority"]
+          recurrence_rule?: string | null
+          rotation_index?: number
+          rotation_member_ids?: string[]
+          skipped_at?: string | null
+          skipped_by?: string | null
+          status?: Database["public"]["Enums"]["task_status"]
+          title?: string
+          updated_at?: string
+          version?: number
+          visibility?: Database["public"]["Enums"]["content_visibility"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tasks_circle_id_fkey"
+            columns: ["circle_id"]
+            isOneToOne: false
+            referencedRelation: "circles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -542,6 +851,14 @@ export type Database = {
           p_request_id?: string
         }
         Returns: undefined
+      }
+      complete_task: {
+        Args: {
+          p_actor_user_id: string
+          p_request_id?: string
+          p_task_id: string
+        }
+        Returns: boolean
       }
       create_circle: {
         Args: { p_name: string; p_owner_user_id: string; p_request_id?: string }
@@ -587,12 +904,57 @@ export type Database = {
         }
         Returns: string
       }
+      create_list: {
+        Args: {
+          p_actor_user_id: string
+          p_circle_id: string
+          p_list_type?: Database["public"]["Enums"]["list_type"]
+          p_name: string
+          p_pinned?: boolean
+          p_request_id?: string
+          p_visibility?: Database["public"]["Enums"]["content_visibility"]
+          p_visibility_member_ids?: string[]
+        }
+        Returns: string
+      }
+      create_list_item: {
+        Args: {
+          p_actor_user_id: string
+          p_assignee_member_id?: string
+          p_category?: string
+          p_list_id: string
+          p_note?: string
+          p_priority?: Database["public"]["Enums"]["task_priority"]
+          p_quantity?: number
+          p_request_id?: string
+          p_title: string
+          p_unit?: string
+        }
+        Returns: string
+      }
       create_managed_child: {
         Args: {
           p_actor_user_id: string
           p_circle_id: string
           p_display_name: string
           p_request_id?: string
+        }
+        Returns: string
+      }
+      create_task: {
+        Args: {
+          p_actor_user_id: string
+          p_assignee_member_ids?: string[]
+          p_circle_id: string
+          p_description?: string
+          p_due_at?: string
+          p_priority?: Database["public"]["Enums"]["task_priority"]
+          p_recurrence_rule?: string
+          p_request_id?: string
+          p_rotation_member_ids?: string[]
+          p_title: string
+          p_visibility?: Database["public"]["Enums"]["content_visibility"]
+          p_visibility_member_ids?: string[]
         }
         Returns: string
       }
@@ -620,6 +982,25 @@ export type Database = {
           p_request_id?: string
         }
         Returns: undefined
+      }
+      set_shopping_now: {
+        Args: {
+          p_active: boolean
+          p_actor_user_id: string
+          p_list_id: string
+          p_request_id?: string
+        }
+        Returns: undefined
+      }
+      toggle_list_item: {
+        Args: {
+          p_actor_user_id: string
+          p_completed: boolean
+          p_expected_version?: number
+          p_item_id: string
+          p_request_id?: string
+        }
+        Returns: boolean
       }
       update_event: {
         Args: {
@@ -666,7 +1047,22 @@ export type Database = {
       event_status: "scheduled" | "cancelled"
       event_type: "event" | "appointment"
       invitation_status: "pending" | "accepted" | "revoked"
+      list_type:
+        | "shopping"
+        | "grocery"
+        | "packing"
+        | "school"
+        | "maintenance"
+        | "gift"
+        | "checklist"
       rsvp_status: "pending" | "accepted" | "declined" | "tentative"
+      task_priority: "low" | "normal" | "high"
+      task_status:
+        | "open"
+        | "in_progress"
+        | "completed"
+        | "skipped"
+        | "cancelled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -814,7 +1210,18 @@ export const Constants = {
       event_status: ["scheduled", "cancelled"],
       event_type: ["event", "appointment"],
       invitation_status: ["pending", "accepted", "revoked"],
+      list_type: [
+        "shopping",
+        "grocery",
+        "packing",
+        "school",
+        "maintenance",
+        "gift",
+        "checklist",
+      ],
       rsvp_status: ["pending", "accepted", "declined", "tentative"],
+      task_priority: ["low", "normal", "high"],
+      task_status: ["open", "in_progress", "completed", "skipped", "cancelled"],
     },
   },
 } as const

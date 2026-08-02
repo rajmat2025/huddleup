@@ -193,6 +193,22 @@ export default function CircleDetailScreen() {
               router.push(`/(app)/circle/${circleId}/calendar`);
             }}
           />
+          <AppButton
+            label="Tasks & chores"
+            icon="checkbox-outline"
+            variant="secondary"
+            onPress={() => {
+              router.push(`/(app)/circle/${circleId}/tasks`);
+            }}
+          />
+          <AppButton
+            label="Lists"
+            icon="list-outline"
+            variant="secondary"
+            onPress={() => {
+              router.push(`/(app)/circle/${circleId}/lists`);
+            }}
+          />
         </View>
 
         {canManage ? (
