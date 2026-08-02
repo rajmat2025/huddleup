@@ -1,0 +1,6 @@
+appId: com.nuancedor.huddleup
+name: App launches and reaches the boot screen
+---
+- launchApp:
+    clearState: true
+- assertVisible: 'HuddleUp'
