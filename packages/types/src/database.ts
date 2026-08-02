@@ -9,8 +9,19 @@ import type { Database } from './database.generated';
  * edited by hand.
  */
 type Tables = Database['public']['Tables'];
+type Enums = Database['public']['Enums'];
 
 export type ProfileRow = Tables['profiles']['Row'];
 export type ProfileUpdate = Tables['profiles']['Update'];
 
+export type CircleRow = Tables['circles']['Row'];
+export type CircleMemberRow = Tables['circle_members']['Row'];
+export type CircleInvitationRow = Tables['circle_invitations']['Row'];
+export type ResourceAccessRow = Tables['resource_access']['Row'];
+
 export type AuditLogRow = Tables['audit_log']['Row'];
+
+export type CircleRole = Enums['circle_role'];
+export type CircleMemberStatus = Enums['circle_member_status'];
+export type InvitationStatus = Enums['invitation_status'];
+export type ContentVisibility = Enums['content_visibility'];

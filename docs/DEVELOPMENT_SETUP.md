@@ -80,6 +80,25 @@ rather than delivered. Sign-in codes are read from there.
 Never expose a local Supabase stack through a public tunnel: the local
 service-role key is well known and grants unrestricted access.
 
+## Auth and Circles (Phase 02)
+
+Sign-in uses six-digit email OTP codes. On a physical phone:
+
+1. Start the local stack (`pnpm db:start`) and write env (`pnpm env:local`).
+2. Run `pnpm mobile` and open the app in Expo Go.
+3. Enter your email; read the code from Mailpit at <http://localhost:54324>.
+4. Create a Circle, invite someone (copy the one-time token), and accept it on
+   another account via **Accept invite**.
+
+Privileged Circle operations run as Edge Functions. Serve them locally with:
+
+```bash
+pnpm exec supabase functions serve --env-file .env.local
+```
+
+The mobile app calls those functions with the signed-in user's JWT. The secret
+key never leaves the Edge Function runtime.
+
 ## Task reference
 
 | Command                                   | Purpose                                 |

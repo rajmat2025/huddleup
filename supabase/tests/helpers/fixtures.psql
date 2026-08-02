@@ -80,3 +80,47 @@ begin
   perform set_config('request.jwt.claims', '', true);
 end;
 $$;
+
+-- Creates a Circle owned by the given user. Runs as the owning role so it can
+-- call the privileged operation that clients reach only through Edge Functions.
+create or replace function tests_create_circle(
+  p_owner_user_id uuid,
+  p_name text default 'Test Circle'
+)
+returns uuid
+language plpgsql
+as $$
+begin
+  return internal.create_circle(p_name, p_owner_user_id);
+end;
+$$;
+
+-- Adds an active membership without going through the invitation path. Useful
+-- for setting up cross-Circle and role scenarios quickly.
+create or replace function tests_add_member(
+  p_circle_id uuid,
+  p_user_id uuid,
+  p_role public.circle_role default 'adult'
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_member_id uuid;
+begin
+  insert into public.circle_members (circle_id, user_id, role, status)
+  values (p_circle_id, p_user_id, p_role, 'active')
+  returning id into v_member_id;
+
+  return v_member_id;
+end;
+$$;
+
+-- SHA-256 digest of a known test token, matching the Edge Function hashing.
+create or replace function tests_token_hash(p_token text)
+returns bytea
+language sql
+immutable
+as $$
+  select extensions.digest(convert_to(p_token, 'UTF8'), 'sha256');
+$$;
