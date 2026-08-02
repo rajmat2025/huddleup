@@ -24,3 +24,15 @@ export {
   rsvpStatusSchema,
   updateEventRequestSchema,
 } from './events';
+export {
+  completeTaskRequestSchema,
+  createListItemRequestSchema,
+  createListRequestSchema,
+  createTaskRequestSchema,
+  listTypeSchema,
+  setShoppingNowRequestSchema,
+  taskPrioritySchema,
+  taskStatusSchema,
+  taskVisibilitySchema,
+  toggleListItemRequestSchema,
+} from './tasks-lists';

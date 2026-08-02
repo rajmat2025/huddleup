@@ -1,4 +1,4 @@
-import { eventTypeLabel, formatEventTimeRange } from '@huddleup/domain';
+import { eventTypeLabel, formatDueDate, formatEventTimeRange } from '@huddleup/domain';
 import { useQuery } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
@@ -14,6 +14,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { getNextEvent, listTodayEvents } from '@/lib/events-api';
 import { friendlyQueryMessage } from '@/lib/errors';
+import { getActiveShoppingList } from '@/lib/lists-api';
+import { listDueTasks } from '@/lib/tasks-api';
 import { getSupabaseClient } from '@/lib/supabase';
 import { colors, sharedStyles, spacing } from '@/lib/theme';
 
@@ -38,6 +40,18 @@ export default function TodayScreen() {
     queryFn: () => getNextEvent(getSupabaseClient(), circleId),
   });
 
+  const dueTasksQuery = useQuery({
+    queryKey: ['due-tasks', circleId],
+    enabled: Boolean(circleId),
+    queryFn: () => listDueTasks(getSupabaseClient(), circleId, timezone),
+  });
+
+  const shoppingNowQuery = useQuery({
+    queryKey: ['shopping-now', circleId],
+    enabled: Boolean(circleId),
+    queryFn: () => getActiveShoppingList(getSupabaseClient(), circleId),
+  });
+
   if (!circleId) {
     return (
       <Screen>
@@ -46,7 +60,12 @@ export default function TodayScreen() {
     );
   }
 
-  if (todayQuery.isPending || nextQuery.isPending) {
+  if (
+    todayQuery.isPending ||
+    nextQuery.isPending ||
+    dueTasksQuery.isPending ||
+    shoppingNowQuery.isPending
+  ) {
     return (
       <Screen>
         <LoadingState label="Loading Today…" />
@@ -54,14 +73,23 @@ export default function TodayScreen() {
     );
   }
 
-  if (todayQuery.isError || nextQuery.isError) {
+  if (
+    todayQuery.isError ||
+    nextQuery.isError ||
+    dueTasksQuery.isError ||
+    shoppingNowQuery.isError
+  ) {
     return (
       <Screen>
         <ErrorState
-          message={friendlyQueryMessage(todayQuery.error ?? nextQuery.error)}
+          message={friendlyQueryMessage(
+            todayQuery.error ?? nextQuery.error ?? dueTasksQuery.error ?? shoppingNowQuery.error,
+          )}
           onRetry={() => {
             void todayQuery.refetch();
             void nextQuery.refetch();
+            void dueTasksQuery.refetch();
+            void shoppingNowQuery.refetch();
           }}
         />
       </Screen>
@@ -70,6 +98,8 @@ export default function TodayScreen() {
 
   const todayEvents = todayQuery.data;
   const nextEvent = nextQuery.data;
+  const dueTasks = dueTasksQuery.data;
+  const shoppingNow = shoppingNowQuery.data;
 
   return (
     <Screen>
@@ -110,6 +140,53 @@ export default function TodayScreen() {
           />
         )}
 
+        {shoppingNow ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              router.push(`/(app)/circle/${circleId}/lists/${shoppingNow.id}`);
+            }}
+            style={({ pressed }) => [
+              sharedStyles.panel,
+              { borderColor: colors.activeBadge, borderWidth: 2 },
+              pressed ? { opacity: 0.85 } : null,
+            ]}
+          >
+            <Text style={{ color: colors.textMuted, fontSize: 12, fontWeight: '700' }}>
+              SHOPPING NOW
+            </Text>
+            <Text style={{ color: colors.text, fontSize: 18, fontWeight: '700' }}>
+              {shoppingNow.name}
+            </Text>
+            <Text style={sharedStyles.hint}>Tap to open the active list.</Text>
+          </Pressable>
+        ) : null}
+
+        {dueTasks.length > 0 ? (
+          <>
+            <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>Due today</Text>
+            {dueTasks.map((task) => (
+              <Pressable
+                key={task.id}
+                accessibilityRole="button"
+                onPress={() => {
+                  router.push(`/(app)/circle/${circleId}/tasks/${task.id}`);
+                }}
+                style={({ pressed }) => [sharedStyles.panel, pressed ? { opacity: 0.85 } : null]}
+              >
+                <View style={sharedStyles.row}>
+                  <Ionicons name="checkbox-outline" size={20} color={colors.accent} />
+                  <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600', flex: 1 }}>
+                    {task.title}
+                  </Text>
+                  <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+                </View>
+                <Text style={sharedStyles.hint}>{formatDueDate(task.due_at, timezone)}</Text>
+              </Pressable>
+            ))}
+          </>
+        ) : null}
+
         <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>Today</Text>
 
         {todayEvents.length === 0 ? (
@@ -149,6 +226,22 @@ export default function TodayScreen() {
             icon="add-circle-outline"
             onPress={() => {
               router.push(`/(app)/circle/${circleId}/event/create`);
+            }}
+          />
+          <AppButton
+            label="Tasks & chores"
+            icon="checkbox-outline"
+            variant="secondary"
+            onPress={() => {
+              router.push(`/(app)/circle/${circleId}/tasks`);
+            }}
+          />
+          <AppButton
+            label="Lists"
+            icon="list-outline"
+            variant="secondary"
+            onPress={() => {
+              router.push(`/(app)/circle/${circleId}/lists`);
             }}
           />
           <AppButton

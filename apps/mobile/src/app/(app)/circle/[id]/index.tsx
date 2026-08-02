@@ -1,4 +1,10 @@
-import { canManageMembers, roleLabel, type InvitableRole } from '@huddleup/domain';
+import {
+  canManageMembers,
+  formatMemberPresence,
+  isMemberOnline,
+  roleLabel,
+  type InvitableRole,
+} from '@huddleup/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -61,6 +67,7 @@ export default function CircleDetailScreen() {
     queryKey: ['circle-members', circleId],
     enabled: Boolean(circleId),
     queryFn: () => listCircleMembers(getSupabaseClient(), circleId),
+    refetchInterval: 60_000,
   });
 
   const invalidateMembers = async () => {
@@ -193,6 +200,22 @@ export default function CircleDetailScreen() {
               router.push(`/(app)/circle/${circleId}/calendar`);
             }}
           />
+          <AppButton
+            label="Tasks & chores"
+            icon="checkbox-outline"
+            variant="secondary"
+            onPress={() => {
+              router.push(`/(app)/circle/${circleId}/tasks`);
+            }}
+          />
+          <AppButton
+            label="Lists"
+            icon="list-outline"
+            variant="secondary"
+            onPress={() => {
+              router.push(`/(app)/circle/${circleId}/lists`);
+            }}
+          />
         </View>
 
         {canManage ? (
@@ -227,21 +250,39 @@ export default function CircleDetailScreen() {
             }
           />
         ) : (
-          members.map(({ member, displayName }) => {
+          members.map(({ member, displayName, profile }) => {
             const isSelf = member.user_id !== null && member.user_id === auth.userId;
             const isOwner = member.role === 'owner';
             const canEdit = canManage && !isSelf && !isOwner && member.role !== 'child';
+            const online = profile ? isMemberOnline(profile.last_seen_at) : false;
+            const presenceLabel =
+              member.user_id && profile
+                ? formatMemberPresence(profile.last_seen_at)
+                : member.managed_display_name
+                  ? 'Managed profile — no app'
+                  : null;
 
             return (
               <View key={member.id} style={sharedStyles.panel}>
-                <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>
-                  {displayName}
-                  {isSelf ? ' (you)' : ''}
-                </Text>
+                <View style={sharedStyles.row}>
+                  {member.user_id ? (
+                    <View
+                      style={{
+                        width: 10,
+                        height: 10,
+                        borderRadius: 5,
+                        backgroundColor: online ? colors.activeBadge : colors.textMuted,
+                        opacity: online ? 1 : 0.45,
+                      }}
+                    />
+                  ) : null}
+                  <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600', flex: 1 }}>
+                    {displayName}
+                    {isSelf ? ' (you)' : ''}
+                  </Text>
+                </View>
                 <Text style={sharedStyles.hint}>{roleLabel(member.role)}</Text>
-                {member.managed_display_name ? (
-                  <Text style={sharedStyles.hint}>Managed profile — no login</Text>
-                ) : null}
+                {presenceLabel ? <Text style={sharedStyles.hint}>{presenceLabel}</Text> : null}
 
                 {canEdit ? (
                   <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>

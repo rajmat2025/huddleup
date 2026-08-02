@@ -24,4 +24,18 @@ export {
   type EventType,
   type RsvpStatus,
 } from './calendar/events';
+export {
+  LIST_TYPES,
+  TASK_PRIORITIES,
+  TASK_STATUSES,
+  formatDueDate,
+  isTaskOpen,
+  listTypeLabel,
+  taskPriorityLabel,
+  taskStatusLabel,
+  type ListType,
+  type TaskPriority,
+  type TaskStatus,
+} from './tasks-lists/tasks-lists';
 export { nowUtc, parseUtc, toUtcIsoString } from './time/utc';
+export { formatCompletedBy, formatMemberPresence, isMemberOnline } from './presence/last-seen';

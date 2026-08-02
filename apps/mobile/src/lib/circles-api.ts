@@ -61,6 +61,19 @@ export async function fetchProfile(
   return data;
 }
 
+/** Best-effort heartbeat while the app is active. Failures are ignored. */
+export async function touchLastSeen(client: HuddleUpSupabaseClient, userId: string): Promise<void> {
+  const { error } = await client
+    .from('profiles')
+    .update({ last_seen_at: new Date().toISOString() })
+    .eq('id', userId);
+
+  if (error) {
+    // Presence is non-critical; do not interrupt the user flow.
+    return;
+  }
+}
+
 export async function updateProfile(
   client: HuddleUpSupabaseClient,
   userId: string,
