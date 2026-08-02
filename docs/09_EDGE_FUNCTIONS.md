@@ -10,6 +10,10 @@ privileged or multi-step workflows.
 - `accept-invitation`
 - `change-member-role`
 - `remove-circle-member`
+- `create-event`
+- `update-event`
+- `cancel-event`
+- `respond-to-event`
 - `prepare-media-upload`
 - `finalize-media-upload`
 - `send-notification`

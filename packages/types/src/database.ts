@@ -21,7 +21,15 @@ export type ResourceAccessRow = Tables['resource_access']['Row'];
 
 export type AuditLogRow = Tables['audit_log']['Row'];
 
+export type EventRow = Tables['events']['Row'];
+export type EventParticipantRow = Tables['event_participants']['Row'];
+export type EventReminderRow = Tables['event_reminders']['Row'];
+export type AppointmentDetailsRow = Tables['appointment_details']['Row'];
+
 export type CircleRole = Enums['circle_role'];
 export type CircleMemberStatus = Enums['circle_member_status'];
 export type InvitationStatus = Enums['invitation_status'];
 export type ContentVisibility = Enums['content_visibility'];
+export type EventType = Enums['event_type'];
+export type EventStatus = Enums['event_status'];
+export type RsvpStatus = Enums['rsvp_status'];

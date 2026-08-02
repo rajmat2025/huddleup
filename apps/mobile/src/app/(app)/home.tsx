@@ -122,7 +122,7 @@ export default function HomeScreen() {
                   }`}
                   onPress={() => {
                     setActiveCircleId(item.circle.id);
-                    router.push(`/(app)/circle/${item.circle.id}`);
+                    router.push(`/(app)/circle/${item.circle.id}/today`);
                   }}
                   style={({ pressed }) => [
                     sharedStyles.panel,

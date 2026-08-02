@@ -11,6 +11,11 @@ export type ErrorCode =
   | 'owner_protected'
   | 'self_role_change'
   | 'member_not_found'
+  | 'event_not_found'
+  | 'event_cancelled'
+  | 'invalid_event_time'
+  | 'not_event_participant'
+  | 'invalid_visibility_grant'
   | 'rate_limited'
   | 'internal_error';
 
@@ -53,6 +58,24 @@ export function mapDatabaseError(error: { code?: string; message?: string }): Ap
       return new AppError('self_role_change', 'You cannot change your own role.', 403);
     case 'HU010':
       return new AppError('member_not_found', 'That person is not a member of this Circle.', 404);
+    case 'HU011':
+      return new AppError('event_not_found', 'Event not found.', 404);
+    case 'HU012':
+      return new AppError('event_cancelled', 'This event has been cancelled.', 410);
+    case 'HU013':
+      return new AppError(
+        'invalid_event_time',
+        'Event end must be on or after the start time.',
+        400,
+      );
+    case 'HU014':
+      return new AppError('not_event_participant', 'You are not a participant on this event.', 403);
+    case 'HU015':
+      return new AppError(
+        'invalid_visibility_grant',
+        'A selected member is not part of this Circle.',
+        400,
+      );
     default:
       return new AppError('internal_error', 'Something went wrong. Please try again.', 500);
   }

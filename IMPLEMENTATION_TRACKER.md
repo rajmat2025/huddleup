@@ -4,8 +4,8 @@
 | ----- | --------------------------------- | ----------- | ----------------------- | --------------------------------------------------------------------------------------------------------------- |
 | 00    | Repository bootstrap              | In review   | `phase/00-bootstrap`    | Monorepo, both app shells, five shared packages, CI, key-handling guardrails. No product features.              |
 | 01    | Supabase foundation               | In review   | `phase/01-foundation`   | Extensions, private schema, profiles, append-only audit log, pgTAP harness, generated types. 32 database tests. |
-| 02    | Authentication and Family Circles | In review   | `phase/02-auth-circles` | OTP auth, Circles, invitations, managed children, RLS helpers, Edge Functions, pgTAP threat tests.              |
-| 03    | Today, calendar, appointments     | Not started |                         |                                                                                                                 |
+| 02    | Authentication and Family Circles | In review   | `phase/02-auth-circles` | OTP auth, Circles, invitations, managed children, RLS helpers, Edge Functions, pgTAP threat tests. PR #3. |
+| 03    | Today, calendar, appointments     | In review   | `phase/03-calendar-appointments` | Events schema, RLS visibility tests, create/update/cancel/respond Edge Functions, Today + calendar mobile screens. 74 pgTAP tests. |
 | 04    | Tasks, chores, lists              | Not started |                         |                                                                                                                 |
 | 05    | Family Board and polls            | Not started |                         |                                                                                                                 |
 | 06    | Photos and memories               | Not started |                         |                                                                                                                 |

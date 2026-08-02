@@ -177,6 +177,24 @@ export default function CircleDetailScreen() {
 
         {actionError ? <Text style={sharedStyles.errorText}>{actionError}</Text> : null}
 
+        <View style={{ gap: spacing.sm }}>
+          <AppButton
+            label="Open Today"
+            icon="today-outline"
+            onPress={() => {
+              router.push(`/(app)/circle/${circleId}/today`);
+            }}
+          />
+          <AppButton
+            label="Open calendar"
+            icon="calendar-outline"
+            variant="secondary"
+            onPress={() => {
+              router.push(`/(app)/circle/${circleId}/calendar`);
+            }}
+          />
+        </View>
+
         {canManage ? (
           <View style={{ gap: spacing.sm }}>
             <AppButton

@@ -9,6 +9,66 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      appointment_details: {
+        Row: {
+          circle_id: string
+          confirmation_number: string | null
+          contact_address: string | null
+          contact_phone: string | null
+          created_at: string
+          documents_to_bring: string | null
+          event_id: string
+          follow_up_at: string | null
+          preparation_notes: string | null
+          provider_name: string | null
+          transport_notes: string | null
+          updated_at: string
+        }
+        Insert: {
+          circle_id: string
+          confirmation_number?: string | null
+          contact_address?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          documents_to_bring?: string | null
+          event_id: string
+          follow_up_at?: string | null
+          preparation_notes?: string | null
+          provider_name?: string | null
+          transport_notes?: string | null
+          updated_at?: string
+        }
+        Update: {
+          circle_id?: string
+          confirmation_number?: string | null
+          contact_address?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          documents_to_bring?: string | null
+          event_id?: string
+          follow_up_at?: string | null
+          preparation_notes?: string | null
+          provider_name?: string | null
+          transport_notes?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointment_details_circle_id_fkey"
+            columns: ["circle_id"]
+            isOneToOne: false
+            referencedRelation: "circles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointment_details_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
           action: string
@@ -189,6 +249,194 @@ export type Database = {
         }
         Relationships: []
       }
+      event_participants: {
+        Row: {
+          circle_id: string
+          created_at: string
+          event_id: string
+          id: string
+          invited_by: string | null
+          member_id: string
+          rsvp_status: Database["public"]["Enums"]["rsvp_status"]
+          updated_at: string
+        }
+        Insert: {
+          circle_id: string
+          created_at?: string
+          event_id: string
+          id?: string
+          invited_by?: string | null
+          member_id: string
+          rsvp_status?: Database["public"]["Enums"]["rsvp_status"]
+          updated_at?: string
+        }
+        Update: {
+          circle_id?: string
+          created_at?: string
+          event_id?: string
+          id?: string
+          invited_by?: string | null
+          member_id?: string
+          rsvp_status?: Database["public"]["Enums"]["rsvp_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_participants_circle_id_fkey"
+            columns: ["circle_id"]
+            isOneToOne: false
+            referencedRelation: "circles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_participants_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_participants_member_in_circle"
+            columns: ["member_id", "circle_id"]
+            isOneToOne: false
+            referencedRelation: "circle_members"
+            referencedColumns: ["id", "circle_id"]
+          },
+        ]
+      }
+      event_reminders: {
+        Row: {
+          circle_id: string
+          created_at: string
+          event_id: string
+          id: string
+          member_id: string
+          offset_minutes: number
+        }
+        Insert: {
+          circle_id: string
+          created_at?: string
+          event_id: string
+          id?: string
+          member_id: string
+          offset_minutes: number
+        }
+        Update: {
+          circle_id?: string
+          created_at?: string
+          event_id?: string
+          id?: string
+          member_id?: string
+          offset_minutes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_reminders_circle_id_fkey"
+            columns: ["circle_id"]
+            isOneToOne: false
+            referencedRelation: "circles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_reminders_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_reminders_member_in_circle"
+            columns: ["member_id", "circle_id"]
+            isOneToOne: false
+            referencedRelation: "circle_members"
+            referencedColumns: ["id", "circle_id"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          all_day: boolean
+          cancelled_at: string | null
+          cancelled_by: string | null
+          circle_id: string
+          created_at: string
+          created_by: string
+          description: string | null
+          ends_at: string
+          event_type: Database["public"]["Enums"]["event_type"]
+          id: string
+          location: string | null
+          recurrence_rule: string | null
+          recurrence_timezone: string | null
+          series_parent_id: string | null
+          starts_at: string
+          status: Database["public"]["Enums"]["event_status"]
+          timezone: string
+          title: string
+          updated_at: string
+          visibility: Database["public"]["Enums"]["content_visibility"]
+        }
+        Insert: {
+          all_day?: boolean
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          circle_id: string
+          created_at?: string
+          created_by: string
+          description?: string | null
+          ends_at: string
+          event_type?: Database["public"]["Enums"]["event_type"]
+          id?: string
+          location?: string | null
+          recurrence_rule?: string | null
+          recurrence_timezone?: string | null
+          series_parent_id?: string | null
+          starts_at: string
+          status?: Database["public"]["Enums"]["event_status"]
+          timezone: string
+          title: string
+          updated_at?: string
+          visibility?: Database["public"]["Enums"]["content_visibility"]
+        }
+        Update: {
+          all_day?: boolean
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          circle_id?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          ends_at?: string
+          event_type?: Database["public"]["Enums"]["event_type"]
+          id?: string
+          location?: string | null
+          recurrence_rule?: string | null
+          recurrence_timezone?: string | null
+          series_parent_id?: string | null
+          starts_at?: string
+          status?: Database["public"]["Enums"]["event_status"]
+          timezone?: string
+          title?: string
+          updated_at?: string
+          visibility?: Database["public"]["Enums"]["content_visibility"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_circle_id_fkey"
+            columns: ["circle_id"]
+            isOneToOne: false
+            referencedRelation: "circles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_series_parent_id_fkey"
+            columns: ["series_parent_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_path: string | null
@@ -278,6 +526,14 @@ export type Database = {
         }
         Returns: string
       }
+      cancel_event: {
+        Args: {
+          p_actor_user_id: string
+          p_event_id: string
+          p_request_id?: string
+        }
+        Returns: undefined
+      }
       change_member_role: {
         Args: {
           p_actor_user_id: string
@@ -289,6 +545,34 @@ export type Database = {
       }
       create_circle: {
         Args: { p_name: string; p_owner_user_id: string; p_request_id?: string }
+        Returns: string
+      }
+      create_event: {
+        Args: {
+          p_actor_user_id: string
+          p_all_day: boolean
+          p_circle_id: string
+          p_confirmation_number?: string
+          p_contact_address?: string
+          p_contact_phone?: string
+          p_description: string
+          p_documents_to_bring?: string
+          p_ends_at: string
+          p_event_type: Database["public"]["Enums"]["event_type"]
+          p_follow_up_at?: string
+          p_location: string
+          p_participant_member_ids?: string[]
+          p_preparation_notes?: string
+          p_provider_name?: string
+          p_reminder_offsets_minutes?: number[]
+          p_request_id?: string
+          p_starts_at: string
+          p_timezone: string
+          p_title: string
+          p_transport_notes?: string
+          p_visibility: Database["public"]["Enums"]["content_visibility"]
+          p_visibility_member_ids?: string[]
+        }
         Returns: string
       }
       create_invitation: {
@@ -320,11 +604,45 @@ export type Database = {
         }
         Returns: undefined
       }
+      respond_to_event: {
+        Args: {
+          p_actor_user_id: string
+          p_event_id: string
+          p_request_id?: string
+          p_rsvp_status: Database["public"]["Enums"]["rsvp_status"]
+        }
+        Returns: undefined
+      }
       revoke_invitation: {
         Args: {
           p_actor_user_id: string
           p_invitation_id: string
           p_request_id?: string
+        }
+        Returns: undefined
+      }
+      update_event: {
+        Args: {
+          p_actor_user_id: string
+          p_all_day?: boolean
+          p_confirmation_number?: string
+          p_contact_address?: string
+          p_contact_phone?: string
+          p_description?: string
+          p_documents_to_bring?: string
+          p_ends_at?: string
+          p_event_id: string
+          p_follow_up_at?: string
+          p_location?: string
+          p_preparation_notes?: string
+          p_provider_name?: string
+          p_request_id?: string
+          p_starts_at?: string
+          p_timezone?: string
+          p_title?: string
+          p_transport_notes?: string
+          p_visibility?: Database["public"]["Enums"]["content_visibility"]
+          p_visibility_member_ids?: string[]
         }
         Returns: undefined
       }
@@ -345,7 +663,10 @@ export type Database = {
         | "adults"
         | "selected_members"
         | "creator_only"
+      event_status: "scheduled" | "cancelled"
+      event_type: "event" | "appointment"
       invitation_status: "pending" | "accepted" | "revoked"
+      rsvp_status: "pending" | "accepted" | "declined" | "tentative"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -490,7 +811,10 @@ export const Constants = {
         "selected_members",
         "creator_only",
       ],
+      event_status: ["scheduled", "cancelled"],
+      event_type: ["event", "appointment"],
       invitation_status: ["pending", "accepted", "revoked"],
+      rsvp_status: ["pending", "accepted", "declined", "tentative"],
     },
   },
 } as const

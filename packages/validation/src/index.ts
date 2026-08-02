@@ -15,3 +15,12 @@ export {
   removeMemberRequestSchema,
   verifyOtpSchema,
 } from './circles';
+export {
+  cancelEventRequestSchema,
+  createEventRequestSchema,
+  eventTypeSchema,
+  eventVisibilitySchema,
+  respondToEventRequestSchema,
+  rsvpStatusSchema,
+  updateEventRequestSchema,
+} from './events';

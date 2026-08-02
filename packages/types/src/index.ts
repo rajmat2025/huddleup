@@ -1,6 +1,7 @@
 export type { Brand, CircleId, ProfileId, UserId } from './brand';
 export type { Database, Json } from './database.generated';
 export type {
+  AppointmentDetailsRow,
   AuditLogRow,
   CircleInvitationRow,
   CircleMemberRow,
@@ -8,10 +9,16 @@ export type {
   CircleRole,
   CircleRow,
   ContentVisibility,
+  EventParticipantRow,
+  EventReminderRow,
+  EventRow,
+  EventStatus,
+  EventType,
   InvitationStatus,
   ProfileRow,
   ProfileUpdate,
   ResourceAccessRow,
+  RsvpStatus,
 } from './database';
 export type { HuddleUpEnv } from './environment';
 export { HUDDLEUP_ENVIRONMENTS } from './environment';
