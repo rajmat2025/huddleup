@@ -1,0 +1,17 @@
+node_modules
+dist
+build
+out
+.next
+.expo
+.expo-export-test
+.turbo
+coverage
+pnpm-lock.yaml
+*.generated.ts
+apps/admin/next-env.d.ts
+supabase/.temp
+supabase/.branches
+playwright-report
+test-results
+docs/*.pdf

@@ -1,0 +1,50 @@
+-- Creates an event through the privileged path for test setup.
+create or replace function tests_create_event(
+  p_circle_id uuid,
+  p_creator_user_id uuid,
+  p_title text default 'Test event',
+  p_visibility public.content_visibility default 'circle',
+  p_starts_at timestamptz default now() + interval '1 day',
+  p_ends_at timestamptz default now() + interval '1 day' + interval '1 hour'
+)
+returns uuid
+language plpgsql
+as $$
+begin
+  return internal.create_event(
+    p_circle_id,
+    p_creator_user_id,
+    'event',
+    p_title,
+    null,
+    p_starts_at,
+    p_ends_at,
+    false,
+    'UTC',
+    null,
+    p_visibility,
+    '{}',
+    '{}',
+    '{}'
+  );
+end;
+$$;
+
+-- Removes one participant row so tests can exercise self-enrollment on RSVP.
+create or replace function tests_remove_event_participant(
+  p_event_id uuid,
+  p_user_id uuid
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.event_participants ep
+  using public.circle_members m
+  where ep.event_id = p_event_id
+    and ep.member_id = m.id
+    and m.user_id = p_user_id;
+end;
+$$;

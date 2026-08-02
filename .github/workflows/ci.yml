@@ -1,0 +1,136 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Hostinger Business supports Node 18/20/22/24. Pin to the highest supported
+  # LTS so local, CI, and production runtimes match.
+  NODE_VERSION: '24'
+
+jobs:
+  checks:
+    name: Format, lint, types, unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Type check
+        run: pnpm typecheck
+
+      - name: Unit tests
+        run: pnpm test
+
+  database:
+    name: Migrations and authorization tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Start the local Supabase stack
+        run: pnpm exec supabase start
+
+      - name: Rebuild from zero
+        # Proves every migration applies to an empty database in order, which a
+        # running stack with incrementally applied migrations does not prove.
+        run: pnpm exec supabase db reset
+
+      - name: Authorization tests
+        run: pnpm exec supabase test db
+
+      - name: Fail if the generated types are stale
+        run: |
+          pnpm db:types
+          if ! git diff --exit-code packages/types/src/database.generated.ts; then
+            echo "::error::database.generated.ts is out of date. Run pnpm db:types and commit the result."
+            exit 1
+          fi
+
+  secret-scan:
+    name: Verify no privileged key reaches the client bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build admin portal
+        run: pnpm --filter @huddleup/admin build
+        env:
+          NEXT_PUBLIC_HUDDLEUP_ENV: local
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+          # Deliberately set to a detectable sentinel. If it appears in any file
+          # served to the browser, the server-only boundary has been broken.
+          SUPABASE_SECRET_KEY: sb_secret_ci_canary_do_not_ship
+
+      - name: Scan client bundle for the canary
+        run: |
+          if grep -rl "sb_secret_ci_canary_do_not_ship" apps/admin/.next/static 2>/dev/null; then
+            echo "::error::A privileged key leaked into the browser bundle."
+            exit 1
+          fi
+          echo "No privileged credential found in client output."
+
+  mobile-bundle:
+    name: Mobile bundle validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Export Android JavaScript bundle
+        run: pnpm --filter @huddleup/mobile exec expo export --platform android --output-dir ../../.expo-export
+        env:
+          EXPO_PUBLIC_HUDDLEUP_ENV: local
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder

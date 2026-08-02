@@ -1,0 +1,33 @@
+{
+  "name": "@huddleup/admin",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "clean": "rimraf .turbo .next coverage *.tsbuildinfo"
+  },
+  "dependencies": {
+    "@huddleup/api-client": "workspace:*",
+    "@huddleup/types": "workspace:*",
+    "@huddleup/validation": "workspace:*",
+    "@supabase/supabase-js": "^2.111.0",
+    "next": "16.2.12",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "eslint-config-next": "16.2.12",
+    "rimraf": "^6.0.1",
+    "typescript": "6.0.3",
+    "vitest": "^4.1.10"
+  }
+}
