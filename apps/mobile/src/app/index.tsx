@@ -1,85 +1,97 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
+import { Redirect } from 'expo-router';
+import { Text, View } from 'react-native';
 
-import { loadMobileConfig } from '@/lib/config';
+import { EmptyState, LoadingState, Screen } from '@/components/ui';
+import { useAuth } from '@/lib/auth-context';
+import { listMyCircles } from '@/lib/circles-api';
+import { isProfileComplete } from '@/lib/profile';
+import { getSupabaseClient } from '@/lib/supabase';
+import { colors, sharedStyles } from '@/lib/theme';
 
-export default function BootScreen() {
-  const config = loadMobileConfig();
+export default function IndexGate() {
+  const auth = useAuth();
 
-  return (
-    <View style={styles.screen}>
-      <View style={styles.content}>
-        <Text accessibilityRole="header" style={styles.title}>
-          HuddleUp
-        </Text>
-        <Text style={styles.subtitle}>Private family operating system</Text>
+  const circlesQuery = useQuery({
+    queryKey: ['my-circles', auth.userId],
+    enabled:
+      auth.ready && auth.configOk && Boolean(auth.session) && isProfileComplete(auth.profile),
+    queryFn: async () => {
+      if (!auth.userId) {
+        return [];
+      }
+      return listMyCircles(getSupabaseClient(), auth.userId);
+    },
+  });
 
-        {config.ok ? (
-          <View style={styles.panel}>
-            <Text style={styles.panelTitle}>Configuration loaded</Text>
-            <Text style={styles.detail}>Environment: {config.value.environment}</Text>
-            <Text style={styles.detail}>Supabase: {config.value.supabaseUrl}</Text>
-          </View>
-        ) : (
-          <View style={[styles.panel, styles.panelError]}>
-            <Text style={styles.panelTitle}>Configuration incomplete</Text>
-            {config.error.map((issue) => (
-              <Text key={issue} style={styles.detail}>
+  if (!auth.ready) {
+    return (
+      <Screen>
+        <LoadingState label="Starting HuddleUp…" />
+      </Screen>
+    );
+  }
+
+  if (!auth.configOk) {
+    return (
+      <Screen>
+        <View style={sharedStyles.centered}>
+          <Text accessibilityRole="header" style={sharedStyles.title}>
+            HuddleUp
+          </Text>
+          <Text style={sharedStyles.subtitle}>Private family operating system</Text>
+          <View style={[sharedStyles.panel, { backgroundColor: colors.surfaceDanger }]}>
+            <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>
+              Configuration incomplete
+            </Text>
+            {auth.configIssues.map((issue) => (
+              <Text key={issue} style={sharedStyles.hint}>
                 {issue}
               </Text>
             ))}
-            <Text style={styles.hint}>
-              Copy .env.example to .env.local and fill in the values, then restart the bundler.
+            <Text style={sharedStyles.hint}>
+              From the repository root, with Docker running:{'\n'}
+              {'\n'}pnpm db:start{'\n'}pnpm env:local{'\n'}pnpm mobile -- --clear{'\n'}
+              {'\n'}
+              Expo reads apps/mobile/.env.local (not the root .env.local). After env:local, restart
+              Metro so the publishable key is picked up.
             </Text>
           </View>
-        )}
-      </View>
-    </View>
-  );
-}
+        </View>
+      </Screen>
+    );
+  }
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: '#0B1220',
-  },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-    gap: 12,
-  },
-  title: {
-    color: '#FFFFFF',
-    fontSize: 34,
-    fontWeight: '700',
-  },
-  subtitle: {
-    color: '#93A4C0',
-    fontSize: 16,
-    marginBottom: 12,
-  },
-  panel: {
-    backgroundColor: '#16233A',
-    borderRadius: 12,
-    padding: 16,
-    gap: 6,
-  },
-  panelError: {
-    backgroundColor: '#3A1B1B',
-  },
-  panelTitle: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 4,
-  },
-  detail: {
-    color: '#C7D3E8',
-    fontSize: 14,
-  },
-  hint: {
-    color: '#93A4C0',
-    fontSize: 13,
-    marginTop: 8,
-  },
-});
+  if (!auth.session) {
+    return <Redirect href="/(auth)/sign-in" />;
+  }
+
+  if (!isProfileComplete(auth.profile)) {
+    return <Redirect href="/(app)/profile" />;
+  }
+
+  if (circlesQuery.isPending) {
+    return (
+      <Screen>
+        <LoadingState label="Looking up your Circles…" />
+      </Screen>
+    );
+  }
+
+  if (circlesQuery.isError) {
+    return (
+      <Screen>
+        <View style={sharedStyles.centered}>
+          <EmptyState
+            title="Could not load your Circles"
+            message="Check your connection and open the app again."
+          />
+        </View>
+      </Screen>
+    );
+  }
+
+  // Always land on Home when signed in. Home lists existing Circles, or offers create / accept
+  // / sign-out — never trap the user on the create screen after they already have a Circle.
+  return <Redirect href="/(app)/home" />;
+}

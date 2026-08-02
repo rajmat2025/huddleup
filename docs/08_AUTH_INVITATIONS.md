@@ -16,7 +16,7 @@ Phone OTP is deferred until cost and abuse controls are defined.
 2. Server checks permission and member quota.
 3. Server creates a high-entropy token.
 4. Store only its hash.
-5. Send environment-specific deep link.
+5. Send environment-specific deep link **or email the one-time code when `invited_email` is set**.
 6. Recipient authenticates.
 7. Server validates token, expiration, revocation, accepted state, and optional intended identity.
 8. Create membership idempotently.

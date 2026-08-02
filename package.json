@@ -24,7 +24,7 @@
     "db:test": "supabase test db",
     "db:types": "supabase gen types typescript --local --schema public > packages/types/src/database.generated.ts",
     "env:local": "node scripts/write-local-env.mjs",
-    "mobile": "pnpm --filter @huddleup/mobile start",
+    "mobile": "pnpm --dir apps/mobile exec expo start",
     "admin": "pnpm --filter @huddleup/admin dev"
   },
   "devDependencies": {

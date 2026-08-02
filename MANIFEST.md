@@ -36,6 +36,13 @@
 - `docs/18_ANALYTICS_OBSERVABILITY.md`
 - `docs/19_TESTING_STRATEGY.md`
 - `docs/20_ROADMAP_ACCEPTANCE.md`
+- `docs/DEVELOPMENT_SETUP.md`
+- `docs/HuddleUp_Final_Technology_Decisions.md`
+- `docs/adr/ADR-001-toolchain-version-pins.md`
+- `docs/adr/ADR-002-shared-packages-as-source.md`
+- `docs/adr/ADR-003-identity-and-audit-foundations.md`
+- `docs/adr/ADR-004-circles-tenancy-and-invitations.md`
+- `docs/SECURITY_KEY_HANDLING.md`
 - `prompts/00_REPOSITORY_BOOTSTRAP.md`
 - `prompts/01_SUPABASE_FOUNDATION.md`
 - `prompts/02_AUTH_CIRCLES.md`
