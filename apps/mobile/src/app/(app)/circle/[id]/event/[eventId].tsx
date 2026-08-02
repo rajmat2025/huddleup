@@ -1,6 +1,7 @@
 import {
   eventTypeLabel,
   formatEventTimeRange,
+  isAdminRole,
   rsvpLabel,
   visibilityLabel,
   type RsvpStatus,
@@ -21,6 +22,7 @@ import {
 } from '@/components/ui';
 import { useAuth } from '@/lib/auth-context';
 import { cancelEvent, EventsApiError, getEventWithDetails, respondToEvent } from '@/lib/events-api';
+import { getMyMembership } from '@/lib/circles-api';
 import { friendlyQueryMessage } from '@/lib/errors';
 import { getSupabaseClient } from '@/lib/supabase';
 import { colors, sharedStyles, spacing } from '@/lib/theme';
@@ -37,6 +39,17 @@ export default function EventDetailScreen() {
     queryKey: ['event', eventId],
     enabled: Boolean(eventId),
     queryFn: () => getEventWithDetails(getSupabaseClient(), eventId),
+  });
+
+  const membershipQuery = useQuery({
+    queryKey: ['my-membership', circleId, auth.userId],
+    enabled: Boolean(circleId && auth.userId),
+    queryFn: async () => {
+      if (!auth.userId) {
+        return null;
+      }
+      return getMyMembership(getSupabaseClient(), circleId, auth.userId);
+    },
   });
 
   const invalidate = async () => {
@@ -121,7 +134,8 @@ export default function EventDetailScreen() {
 
   const { event, appointment, participants } = details;
   const isCreator = event.created_by === auth.userId;
-  const canManage = isCreator && event.status === 'scheduled';
+  const isCircleAdmin = membershipQuery.data?.role ? isAdminRole(membershipQuery.data.role) : false;
+  const canManage = event.status === 'scheduled' && (isCreator || isCircleAdmin);
 
   return (
     <Screen>
@@ -198,24 +212,33 @@ export default function EventDetailScreen() {
         ) : null}
 
         {canManage ? (
-          <AppButton
-            label="Cancel event"
-            variant="danger"
-            icon="close-circle-outline"
-            loading={cancelMutation.isPending}
-            onPress={() => {
-              Alert.alert('Cancel this event?', 'Everyone will see it as cancelled.', [
-                { text: 'Keep event', style: 'cancel' },
-                {
-                  text: 'Cancel event',
-                  style: 'destructive',
-                  onPress: () => {
-                    cancelMutation.mutate();
+          <>
+            <AppButton
+              label="Edit event"
+              icon="create-outline"
+              onPress={() => {
+                router.push(`/(app)/circle/${circleId}/event/${eventId}/edit`);
+              }}
+            />
+            <AppButton
+              label="Cancel event"
+              variant="danger"
+              icon="close-circle-outline"
+              loading={cancelMutation.isPending}
+              onPress={() => {
+                Alert.alert('Cancel this event?', 'Everyone will see it as cancelled.', [
+                  { text: 'Keep event', style: 'cancel' },
+                  {
+                    text: 'Cancel event',
+                    style: 'destructive',
+                    onPress: () => {
+                      cancelMutation.mutate();
+                    },
                   },
-                },
-              ]);
-            }}
-          />
+                ]);
+              }}
+            />
+          </>
         ) : null}
 
         <AppButton

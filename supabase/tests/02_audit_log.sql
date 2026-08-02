@@ -6,6 +6,11 @@ create extension if not exists pgtap;
 select plan(10);
 
 select set_config('tests.user_a', tests_create_user('Ada')::text, true);
+select set_config(
+  'tests.audit_before',
+  (select count(*) from public.audit_log)::text,
+  true
+);
 
 select internal.write_audit_log(
   p_action => 'circle.member_removed',
@@ -17,7 +22,7 @@ select internal.write_audit_log(
 
 select is(
   (select count(*) from public.audit_log),
-  1::bigint,
+  (current_setting('tests.audit_before')::bigint + 1),
   'the writer function records an entry'
 );
 

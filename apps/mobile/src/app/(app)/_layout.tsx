@@ -40,6 +40,7 @@ export default function AppLayout() {
       <Stack.Screen name="circle/[id]/managed-child" options={{ title: 'Add a child' }} />
       <Stack.Screen name="circle/[id]/event/create" options={{ title: 'New event' }} />
       <Stack.Screen name="circle/[id]/event/[eventId]" options={{ title: 'Event' }} />
+      <Stack.Screen name="circle/[id]/event/[eventId]/edit" options={{ title: 'Edit event' }} />
     </Stack>
   );
 }

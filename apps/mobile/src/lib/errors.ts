@@ -49,10 +49,31 @@ export function friendlyQueryMessage(error: unknown): string {
     typeof error.message === 'string'
   ) {
     const message = (error as { message: string }).message.toLowerCase();
+    const code =
+      'code' in error && typeof (error as { code: unknown }).code === 'string'
+        ? (error as { code: string }).code
+        : '';
+
+    if (code === 'PGRST116' || message.includes('0 rows')) {
+      return 'Your account profile was not found. Sign out, sign in again, and retry.';
+    }
     if (message.includes('permission') || message.includes('row-level security')) {
       return 'You do not have permission to view this.';
     }
-    if (message.includes('network') || message.includes('fetch')) {
+    if (
+      message.includes('network') ||
+      message.includes('fetch') ||
+      message.includes('failed to fetch')
+    ) {
+      return 'We could not reach HuddleUp. Check your connection and try again.';
+    }
+    if (message.includes('jwt') || code === 'PGRST301' || message.includes('jwserror')) {
+      return 'Your session expired. Sign out and sign in again.';
+    }
+    if (message.includes('invalid time value')) {
+      return 'We could not load events for today. Pull to refresh or try again.';
+    }
+    if (message.includes('edge function') || message.includes('failed to send')) {
       return 'We could not reach HuddleUp. Check your connection and try again.';
     }
   }

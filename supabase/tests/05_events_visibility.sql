@@ -4,7 +4,7 @@ create extension if not exists pgtap;
 \ir helpers/fixtures.psql
 \ir helpers/events.psql
 
-select plan(10);
+select plan(12);
 
 select set_config('tests.owner', tests_create_user('Owner')::text, true);
 select set_config('tests.adult', tests_create_user('Adult')::text, true);
@@ -204,16 +204,79 @@ select set_config(
   true
 );
 
-insert into public.event_participants (circle_id, event_id, member_id, invited_by)
-values (
-  current_setting('tests.circle')::uuid,
+select internal.respond_to_event(
   current_setting('tests.rsvp_event')::uuid,
-  current_setting('tests.adult_member')::uuid,
-  current_setting('tests.owner')::uuid
+  current_setting('tests.teen')::uuid,
+  'tentative'
+);
+
+select tests_authenticate_as(current_setting('tests.teen')::uuid);
+
+select is(
+  (
+    select ep.rsvp_status::text
+    from public.event_participants ep
+    join public.circle_members m on m.id = ep.member_id
+    where ep.event_id = current_setting('tests.rsvp_event')::uuid
+      and m.user_id = current_setting('tests.teen')::uuid
+  ),
+  'tentative',
+  'a Circle member can RSVP to a circle-wide event without a pre-inserted participant row'
+);
+
+select tests_deauthenticate();
+
+select set_config(
+  'tests.self_rsvp_event',
+  tests_create_event(
+    current_setting('tests.circle')::uuid,
+    current_setting('tests.owner')::uuid,
+    'Self RSVP',
+    'circle'
+  )::text,
+  true
+);
+
+select tests_remove_event_participant(
+  current_setting('tests.self_rsvp_event')::uuid,
+  current_setting('tests.teen')::uuid
 );
 
 select internal.respond_to_event(
-  current_setting('tests.rsvp_event')::uuid,
+  current_setting('tests.self_rsvp_event')::uuid,
+  current_setting('tests.teen')::uuid,
+  'accepted'
+);
+
+select tests_authenticate_as(current_setting('tests.teen')::uuid);
+
+select is(
+  (
+    select ep.rsvp_status::text
+    from public.event_participants ep
+    join public.circle_members m on m.id = ep.member_id
+    where ep.event_id = current_setting('tests.self_rsvp_event')::uuid
+      and m.user_id = current_setting('tests.teen')::uuid
+  ),
+  'accepted',
+  'a reader can self-enroll as a participant on first RSVP'
+);
+
+select set_config(
+  'tests.rsvp_event_explicit',
+  tests_create_event(
+    current_setting('tests.circle')::uuid,
+    current_setting('tests.owner')::uuid,
+    'RSVP explicit',
+    'circle'
+  )::text,
+  true
+);
+
+select tests_deauthenticate();
+
+select internal.respond_to_event(
+  current_setting('tests.rsvp_event_explicit')::uuid,
   current_setting('tests.adult')::uuid,
   'accepted'
 );
@@ -225,7 +288,7 @@ select is(
     select ep.rsvp_status::text
     from public.event_participants ep
     join public.circle_members m on m.id = ep.member_id
-    where ep.event_id = current_setting('tests.rsvp_event')::uuid
+    where ep.event_id = current_setting('tests.rsvp_event_explicit')::uuid
       and m.user_id = current_setting('tests.adult')::uuid
   ),
   'accepted',

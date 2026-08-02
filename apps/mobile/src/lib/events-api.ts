@@ -88,6 +88,14 @@ export async function updateEvent(
     readonly location?: string | null;
     readonly visibility?: ContentVisibility;
     readonly visibilityMemberIds?: readonly string[];
+    readonly providerName?: string;
+    readonly contactPhone?: string;
+    readonly contactAddress?: string;
+    readonly confirmationNumber?: string;
+    readonly preparationNotes?: string;
+    readonly documentsToBring?: string;
+    readonly transportNotes?: string;
+    readonly followUpAt?: string;
   },
 ): Promise<void> {
   const parsed = updateEventRequestSchema.parse(input);
@@ -186,10 +194,8 @@ export async function listTodayEvents(
   timezone: string,
 ): Promise<EventRow[]> {
   const now = new Date();
-  const startOfDay = new Date(now.toLocaleString('en-US', { timeZone: timezone }));
-  startOfDay.setHours(0, 0, 0, 0);
-  const endOfDay = new Date(startOfDay);
-  endOfDay.setHours(23, 59, 59, 999);
+  const startOfDay = startOfLocalDay(now, timezone);
+  const endOfDay = endOfLocalDay(startOfDay);
 
   const { data, error } = await client
     .from('events')
@@ -205,6 +211,31 @@ export async function listTodayEvents(
   }
 
   return data;
+}
+
+function startOfLocalDay(reference: Date, timezone: string): Date {
+  const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (timezone === deviceTimezone || timezone.length === 0) {
+    const start = new Date(reference);
+    start.setHours(0, 0, 0, 0);
+    return start;
+  }
+
+  const localized = new Date(reference.toLocaleString('en-US', { timeZone: timezone }));
+  if (Number.isNaN(localized.getTime())) {
+    const fallback = new Date(reference);
+    fallback.setHours(0, 0, 0, 0);
+    return fallback;
+  }
+
+  localized.setHours(0, 0, 0, 0);
+  return localized;
+}
+
+function endOfLocalDay(startOfDay: Date): Date {
+  const end = new Date(startOfDay);
+  end.setHours(23, 59, 59, 999);
+  return end;
 }
 
 export async function getNextEvent(

@@ -6,15 +6,17 @@ import { Controller, useForm } from 'react-hook-form';
 import { Text } from 'react-native';
 import type { z } from 'zod';
 
-import { AppButton, Field, Screen } from '@/components/ui';
+import { AppButton, Field, HelpText, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth-context';
 import { isProfileComplete } from '@/lib/profile';
 import { sharedStyles } from '@/lib/theme';
+import { useSignOut } from '@/lib/use-sign-out';
 
 type FormValues = z.input<typeof profileUpdateSchema>;
 
 export default function ProfileScreen() {
   const auth = useAuth();
+  const { signOut, signingOut } = useSignOut();
   const [formError, setFormError] = useState<string | null>(null);
   const completing = !isProfileComplete(auth.profile);
 
@@ -71,11 +73,27 @@ export default function ProfileScreen() {
 
       {formError ? <Text style={sharedStyles.errorText}>{formError}</Text> : null}
 
+      {completing && formError ? (
+        <HelpText>
+          If you recently reset the local database, sign out and sign in again with a fresh email
+          code, then set your name.
+        </HelpText>
+      ) : null}
+
       <AppButton
         label={completing ? 'Continue' : 'Save'}
         onPress={() => void onSubmit()}
         loading={isSubmitting}
       />
+
+      {completing ? (
+        <AppButton
+          label="Sign out and use a fresh code"
+          variant="secondary"
+          onPress={signOut}
+          loading={signingOut}
+        />
+      ) : null}
     </Screen>
   );
 }

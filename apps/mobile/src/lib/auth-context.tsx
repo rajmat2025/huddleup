@@ -93,12 +93,36 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
         if (!lifecycle.isActive()) {
           return;
         }
+
+        if (!initial?.user) {
+          setSession(null);
+          setProfile(null);
+          return;
+        }
+
+        const {
+          data: { user: validatedUser },
+          error: userError,
+        } = await client.auth.getUser();
+
+        if (!lifecycle.isActive()) {
+          return;
+        }
+
+        if (userError || !validatedUser) {
+          // A stored session can outlive `db:reset`. Clear it so the person can
+          // sign in again instead of hitting opaque Circle or profile errors.
+          await client.auth.signOut();
+          setSession(null);
+          setProfile(null);
+          setActiveCircleId(null);
+          return;
+        }
+
         setSession(initial);
-        if (initial?.user) {
-          const next = await fetchProfile(client, initial.user.id);
-          if (lifecycle.isActive()) {
-            setProfile(next);
-          }
+        const next = await fetchProfile(client, validatedUser.id);
+        if (lifecycle.isActive()) {
+          setProfile(next);
         }
       } catch (error) {
         console.error('Auth startup failed:', error);
@@ -119,7 +143,18 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
         return;
       }
 
-      void fetchProfile(client, nextSession.user.id).then((next) => {
+      void client.auth.getUser().then(async ({ data: { user: validatedUser }, error }) => {
+        if (!lifecycle.isActive()) {
+          return;
+        }
+        if (error || !validatedUser) {
+          await client.auth.signOut();
+          setSession(null);
+          setProfile(null);
+          setActiveCircleId(null);
+          return;
+        }
+        const next = await fetchProfile(client, validatedUser.id);
         if (lifecycle.isActive()) {
           setProfile(next);
         }

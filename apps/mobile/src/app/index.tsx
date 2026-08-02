@@ -2,9 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import { Redirect } from 'expo-router';
 import { Text, View } from 'react-native';
 
-import { EmptyState, LoadingState, Screen } from '@/components/ui';
+import { ErrorState, LoadingState, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth-context';
 import { listMyCircles } from '@/lib/circles-api';
+import { friendlyQueryMessage } from '@/lib/errors';
 import { isProfileComplete } from '@/lib/profile';
 import { getSupabaseClient } from '@/lib/supabase';
 import { colors, sharedStyles } from '@/lib/theme';
@@ -81,12 +82,10 @@ export default function IndexGate() {
   if (circlesQuery.isError) {
     return (
       <Screen>
-        <View style={sharedStyles.centered}>
-          <EmptyState
-            title="Could not load your Circles"
-            message="Check your connection and open the app again."
-          />
-        </View>
+        <ErrorState
+          message={friendlyQueryMessage(circlesQuery.error)}
+          onRetry={() => void circlesQuery.refetch()}
+        />
       </Screen>
     );
   }

@@ -125,6 +125,10 @@ pnpm db:stop
 pnpm db:start
 ```
 
+`pnpm db:reset` rebuilds the database but does **not** always reload auth email
+templates. If Mailpit suddenly shows a clickable sign-in link instead of a code,
+run `pnpm db:stop` then `pnpm db:start` again.
+
 Never expose a local Supabase stack through a public tunnel: the local
 service-role key is well known and grants unrestricted access.
 

@@ -29,3 +29,22 @@ begin
   );
 end;
 $$;
+
+-- Removes one participant row so tests can exercise self-enrollment on RSVP.
+create or replace function tests_remove_event_participant(
+  p_event_id uuid,
+  p_user_id uuid
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.event_participants ep
+  using public.circle_members m
+  where ep.event_id = p_event_id
+    and ep.member_id = m.id
+    and m.user_id = p_user_id;
+end;
+$$;

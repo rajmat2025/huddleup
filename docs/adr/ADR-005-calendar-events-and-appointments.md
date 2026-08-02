@@ -25,7 +25,9 @@ Every record must stay inside Circle tenancy and reuse the existing
    `respond_to_event` via service-role RPC wrappers.
 
 4. **Visibility:** `selected_members` syncs `resource_access` rows on create/update.
-   Creator is auto-added as an accepted participant.
+   Creator is auto-added as an accepted participant. Circle-wide and adults-only
+   events auto-enroll every member who can see and respond; others may self-enroll
+   on first RSVP when they can read the event.
 
 5. **Error codes:** Postgres `HU011`–`HU015` map to stable API codes for event
    not found, cancelled, invalid times, RSVP denial, and bad visibility grants.

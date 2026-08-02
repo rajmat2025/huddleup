@@ -58,6 +58,10 @@ export default function HomeScreen() {
           message={friendlyQueryMessage(circlesQuery.error)}
           onRetry={() => void circlesQuery.refetch()}
         />
+        <HelpText>
+          If you recently reset the local database, sign out (top right) and sign in again with a
+          fresh email code.
+        </HelpText>
       </Screen>
     );
   }

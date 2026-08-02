@@ -5,6 +5,11 @@ import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import {
+  DateTimeField,
+  defaultEventStartEnd,
+  ensureEndAfterStart,
+} from '@/components/datetime-field';
+import {
   AppButton,
   ErrorState,
   Field,
@@ -22,32 +27,28 @@ function defaultTimezone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 }
 
-function defaultStartEnd(): { readonly startsAt: string; readonly endsAt: string } {
-  const start = new Date();
-  start.setDate(start.getDate() + 1);
-  start.setHours(10, 0, 0, 0);
-  const end = new Date(start);
-  end.setHours(11, 0, 0, 0);
-  return { startsAt: start.toISOString(), endsAt: end.toISOString() };
-}
-
 export default function CreateEventScreen() {
   const params = useLocalSearchParams<{ id?: string }>();
   const circleId = typeof params.id === 'string' ? params.id : '';
   const auth = useAuth();
   const queryClient = useQueryClient();
-  const defaults = useMemo(() => defaultStartEnd(), []);
+  const defaults = useMemo(() => defaultEventStartEnd(), []);
 
   const [eventType, setEventType] = useState<'event' | 'appointment'>('event');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState('');
-  const [startsAt, setStartsAt] = useState(defaults.startsAt);
-  const [endsAt, setEndsAt] = useState(defaults.endsAt);
+  const [startsAt, setStartsAt] = useState(defaults.start);
+  const [endsAt, setEndsAt] = useState(defaults.end);
   const [visibility, setVisibility] = useState<'circle' | 'adults' | 'creator_only'>('circle');
   const [providerName, setProviderName] = useState('');
   const [preparationNotes, setPreparationNotes] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const handleStartChange = (nextStart: Date) => {
+    setStartsAt(nextStart);
+    setEndsAt((currentEnd) => ensureEndAfterStart(nextStart, currentEnd));
+  };
 
   const createMutation = useMutation({
     mutationFn: async () => {
@@ -55,13 +56,14 @@ export default function CreateEventScreen() {
       const trimmedLocation = location.trim();
       const trimmedProvider = providerName.trim();
       const trimmedPreparation = preparationNotes.trim();
+      const safeEnd = ensureEndAfterStart(startsAt, endsAt);
 
       return createEvent(getSupabaseClient(), {
         circleId,
         eventType,
         title,
-        startsAt,
-        endsAt,
+        startsAt: startsAt.toISOString(),
+        endsAt: safeEnd.toISOString(),
         timezone: defaultTimezone(),
         visibility,
         reminderOffsetsMinutes: [60],
@@ -141,18 +143,14 @@ export default function CreateEventScreen() {
           placeholder="123 Main St"
         />
 
-        <Field
-          label="Starts at (ISO)"
-          value={startsAt}
-          onChangeText={setStartsAt}
-          autoCapitalize="none"
-          hint="Use your device timezone; stored in UTC."
-        />
-        <Field
-          label="Ends at (ISO)"
+        <DateTimeField label="Starts" value={startsAt} onChange={handleStartChange} />
+        <DateTimeField
+          label="Ends"
           value={endsAt}
-          onChangeText={setEndsAt}
-          autoCapitalize="none"
+          minimumDate={startsAt}
+          onChange={(nextEnd) => {
+            setEndsAt(ensureEndAfterStart(startsAt, nextEnd));
+          }}
         />
 
         <SectionCard title="Who can see this">
