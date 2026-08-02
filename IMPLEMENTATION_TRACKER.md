@@ -2,7 +2,7 @@
 
 | Phase | Scope                             | Status      | Commit/PR | Notes |
 | ----- | --------------------------------- | ----------- | --------- | ----- |
-| 00    | Repository bootstrap              | Not started |           |       |
+| 00    | Repository bootstrap              | In review   | `phase/00-bootstrap` | Monorepo, both app shells, five shared packages, CI, key-handling guardrails. No product features. |
 | 01    | Supabase foundation               | Not started |           |       |
 | 02    | Authentication and Family Circles | Not started |           |       |
 | 03    | Today, calendar, appointments     | Not started |           |       |
