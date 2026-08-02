@@ -578,6 +578,7 @@ export type Database = {
           created_at: string
           display_name: string
           id: string
+          last_seen_at: string | null
           locale: string
           timezone: string
           updated_at: string
@@ -587,6 +588,7 @@ export type Database = {
           created_at?: string
           display_name: string
           id: string
+          last_seen_at?: string | null
           locale?: string
           timezone?: string
           updated_at?: string
@@ -596,6 +598,7 @@ export type Database = {
           created_at?: string
           display_name?: string
           id?: string
+          last_seen_at?: string | null
           locale?: string
           timezone?: string
           updated_at?: string

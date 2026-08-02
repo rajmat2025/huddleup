@@ -2,10 +2,12 @@ import { Redirect, Stack } from 'expo-router';
 
 import { LoadingState, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth-context';
+import { usePresenceHeartbeat } from '@/lib/use-presence-heartbeat';
 import { colors } from '@/lib/theme';
 
 export default function AppLayout() {
   const auth = useAuth();
+  usePresenceHeartbeat(auth.userId);
 
   if (!auth.ready) {
     return (

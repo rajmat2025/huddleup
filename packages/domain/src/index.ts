@@ -38,3 +38,4 @@ export {
   type TaskStatus,
 } from './tasks-lists/tasks-lists';
 export { nowUtc, parseUtc, toUtcIsoString } from './time/utc';
+export { formatCompletedBy, formatMemberPresence, isMemberOnline } from './presence/last-seen';

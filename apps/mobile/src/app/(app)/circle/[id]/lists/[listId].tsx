@@ -1,3 +1,4 @@
+import { formatCompletedBy } from '@huddleup/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -108,14 +109,17 @@ export default function ListDetailScreen() {
         }
         return {
           ...current,
-          items: current.items.map((item) =>
-            item.id === input.itemId
+          items: current.items.map((entry) =>
+            entry.item.id === input.itemId
               ? {
-                  ...item,
-                  completed_at: input.completed ? new Date().toISOString() : null,
-                  version: item.version + 1,
+                  ...entry,
+                  item: {
+                    ...entry.item,
+                    completed_at: input.completed ? new Date().toISOString() : null,
+                    version: entry.item.version + 1,
+                  },
                 }
-              : item,
+              : entry,
           ),
         };
       });
@@ -216,8 +220,8 @@ export default function ListDetailScreen() {
   }
 
   const { list, items } = details;
-  const openItems = items.filter((item) => item.completed_at === null);
-  const doneItems = items.filter((item) => item.completed_at !== null);
+  const openItems = items.filter((entry) => entry.item.completed_at === null);
+  const doneItems = items.filter((entry) => entry.item.completed_at !== null);
 
   return (
     <Screen>
@@ -273,7 +277,7 @@ export default function ListDetailScreen() {
         {openItems.length === 0 ? (
           <EmptyState title="All done" message="Every item on this list is checked off." />
         ) : (
-          openItems.map((item) => (
+          openItems.map(({ item }) => (
             <Pressable
               key={item.id}
               accessibilityRole="checkbox"
@@ -304,35 +308,39 @@ export default function ListDetailScreen() {
         {doneItems.length > 0 ? (
           <>
             <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>Done</Text>
-            {doneItems.map((item) => (
-              <Pressable
-                key={item.id}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: true }}
-                onPress={() => {
-                  toggleMutation.mutate({
-                    itemId: item.id,
-                    completed: false,
-                    expectedVersion: item.version,
-                  });
-                }}
-                style={({ pressed }) => [sharedStyles.panel, pressed ? { opacity: 0.85 } : null]}
-              >
-                <View style={sharedStyles.row}>
-                  <Ionicons name="checkbox" size={22} color={colors.textMuted} />
-                  <Text
-                    style={{
-                      color: colors.textMuted,
-                      fontSize: 16,
-                      flex: 1,
-                      textDecorationLine: 'line-through',
-                    }}
-                  >
-                    {item.title}
-                  </Text>
-                </View>
-              </Pressable>
-            ))}
+            {doneItems.map(({ item, completedByDisplayName }) => {
+              const checkedLabel = formatCompletedBy(completedByDisplayName, item.completed_at);
+              return (
+                <Pressable
+                  key={item.id}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: true }}
+                  onPress={() => {
+                    toggleMutation.mutate({
+                      itemId: item.id,
+                      completed: false,
+                      expectedVersion: item.version,
+                    });
+                  }}
+                  style={({ pressed }) => [sharedStyles.panel, pressed ? { opacity: 0.85 } : null]}
+                >
+                  <View style={sharedStyles.row}>
+                    <Ionicons name="checkbox" size={22} color={colors.textMuted} />
+                    <Text
+                      style={{
+                        color: colors.textMuted,
+                        fontSize: 16,
+                        flex: 1,
+                        textDecorationLine: 'line-through',
+                      }}
+                    >
+                      {item.title}
+                    </Text>
+                  </View>
+                  {checkedLabel ? <Text style={sharedStyles.hint}>{checkedLabel}</Text> : null}
+                </Pressable>
+              );
+            })}
           </>
         ) : null}
 

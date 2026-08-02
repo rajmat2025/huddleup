@@ -4,7 +4,7 @@ import {
   type HuddleUpSupabaseClient,
 } from '@huddleup/api-client';
 import type { ContentVisibility, ListType, TaskPriority } from '@huddleup/domain';
-import type { ListItemRow, ListRow } from '@huddleup/types';
+import type { ListItemRow, ListRow, ProfileRow } from '@huddleup/types';
 import {
   createListItemRequestSchema,
   createListRequestSchema,
@@ -35,9 +35,14 @@ function throwQueryError(error: { message: string; code?: string }): never {
   throw new ListsApiError(error.code ?? 'query_failed', friendlyQueryMessage(error));
 }
 
+export interface ListItemView {
+  readonly item: ListItemRow;
+  readonly completedByDisplayName: string | null;
+}
+
 export interface ListWithItems {
   readonly list: ListRow;
-  readonly items: readonly ListItemRow[];
+  readonly items: readonly ListItemView[];
 }
 
 export interface CreateListInput {
@@ -169,5 +174,35 @@ export async function getListWithItems(
     throwQueryError(itemsError);
   }
 
-  return { list, items: items };
+  const completerIds = [
+    ...new Set(
+      items
+        .map((item) => item.completed_by)
+        .filter((id): id is string => typeof id === 'string' && id.length > 0),
+    ),
+  ];
+
+  let profilesById = new Map<string, ProfileRow>();
+  if (completerIds.length > 0) {
+    const { data: profiles, error: profilesError } = await client
+      .from('profiles')
+      .select('*')
+      .in('id', completerIds);
+
+    if (profilesError) {
+      throwQueryError(profilesError);
+    }
+
+    profilesById = new Map(profiles.map((profile) => [profile.id, profile]));
+  }
+
+  return {
+    list,
+    items: items.map((item) => ({
+      item,
+      completedByDisplayName: item.completed_by
+        ? (profilesById.get(item.completed_by)?.display_name.trim() ?? null)
+        : null,
+    })),
+  };
 }
